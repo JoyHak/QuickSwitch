@@ -1,6 +1,6 @@
 ScriptName    := "QuickSwitch"
 ;@Ahk2Exe-SetProductName %A_PriorLine~.*"(.*)"~$1%
-ScriptVersion := "1.9.21"
+ScriptVersion := "1.9.22"
 ;@Ahk2Exe-SetVersion %A_PriorLine~.*"(.*)"~$1%
 ;@Ahk2Exe-Set IsPreRelease, 1
 ScriptRepo    := "https://github.com/JoyHak/QuickSwitch"
