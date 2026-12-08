@@ -68,28 +68,28 @@ GetTotalConsoleIni(ByRef totalPid) {
     _clip := NormalizePath(_clip)
 
     ; Parse the result
-    _log := "TotalCmd PID: " totalPid " Console HWND: " _consoleId
+    _extra := "TotalCmd PID: " totalPid " Console HWND: " _consoleId
     if IsFile(_clip) {
-        LogInfo(_log " The result is copied to the clipboard.", "NoTraytip")
+        LogInfo("Copied to the clipboard.`n" _extra, "NoTraytip")
         return _clip
     }
 
     ; Read exported file
-    _log .= " Copied path is not valid."
+    _log := "Copied path is not valid."
     if IsFile(exportFile) {
         FileRead, _path, % exportFile
         _path := NormalizePath(_path)
 
         if IsFile(_path) {
-            LogInfo(_log, "NoTraytip")
+            LogInfo(_log " Read from exported file.`n" _extra, "NoTraytip")
             return _path
         }
         _log .= " Exported file doesnt contains valid path."
     } else {
-        _log .= " Failed to export the result."
+        _log .= " Failed to export to file."
     }
 
-    throw Exception("Unable to get INI", "TotalCmd console", "The env. variable was successfully requested. " _log)
+    throw Exception("Unable to get INI", "TotalCmd console", "The env. variable was successfully retrieved.`n" _log "`n" _extra)
 }
 
 ;─────────────────────────────────────────────────────────────────────────────
@@ -190,9 +190,16 @@ GetTotalPathIni(ByRef totalPid) {
     }
 
     if _reg {
-        LogInfo("Сonfig not found in TotalCmd directory but found in registry", "NoTraytip")
+        LogInfo("Found config in registry (skip TotalCmd dir.)", "NoTraytip")
         return _reg
     }
+    
+    _file := A_AppData "\Ghisler\wincmd.ini"
+    if IsFile(_file) {
+        LogInfo("Found config in default directory (fallback)", "NoTraytip")
+        return _file
+    }
+    
 
     throw Exception("Unable to find wincmd.ini"
                     , "TotalCmd config"
