@@ -28,16 +28,17 @@ GetTotalConsoleIni(ByRef totalPid) {
 
     ; Find it's Window ID
     _consoleId := 0
-    _activeId  := WinGetActive()
+    _activeId  := WinActive("ahk_exe cmd.exe")
 
-    if ("cmd" = GetWinProcess(_activeId)) {
+    if _activeId {
         _consoleId := _activeId
     } else {
         ; Iterate windows stack
-        WinGet, _winIdList, % "list"
+        WinGet, _winIdList, % "list", % "ahk_exe cmd.exe"
         Loop, % _winIdList {
             _winId := _winIdList%A_Index%
-            if ("cmd" = GetWinProcess(_winId)) {
+            _parentId := GetParentProcess(GetProcessId(_winId))
+            if (_parentId = totalPid) {
                 _consoleId := _winId
                 break
             }

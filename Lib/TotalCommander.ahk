@@ -30,7 +30,7 @@ TTOTAL_CMD(ByRef winId, ByRef paths, _activePaneOnly := false, _activeTabOnly :=
 
     } catch _ex {
         ; Get proccess permissions
-        WinGet, _processId, % "pid", % "ahk_id " winId
+        _processId := GetProcessId(winId)
         if (!A_IsAdmin && IsProcessElevated(_processId))
             throw Exception("Unable to get paths"
                           , "TotalCmd admin permission"
