@@ -238,6 +238,6 @@ WritePinnedPaths(ByRef paths) {
         _paths := LTrim(_paths, "|")
     }
     
-    try WriteValue("PinnedPaths", _paths, "App")
+    WriteValue("PinnedPaths", _paths, "App")
     return _length
 }
