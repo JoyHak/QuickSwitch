@@ -1,19 +1,25 @@
 <div align="center">    
 <a href="#installation">
-<img src="https://raw.githubusercontent.com/JoyHak/QuickSwitch/main/Images/banner-wide.png"></a><br>
+  <img src="https://raw.githubusercontent.com/JoyHak/QuickSwitch/main/Images/banner-wide.png">
+</a>
+<br>
 <a href="#installation">
-<img src="https://raw.githack.com/JoyHak/QuickSwitch/main/Images/badges/Download.svg" alt="Download"></a>
-<!--
-<a href="https://wingetgui.com/apps/JoyHak-QuickSwitch">
-<img src="https://img.shields.io/winget/v/JoyHak.QuickSwitch?style=for-the-badge" alt="WinGet"></a>
-<a href="https://push.chocolatey.org/packages/quickswitch">
-<img src="https://img.shields.io/chocolatey/v/quickswitch?style=for-the-badge" alt="Chocolatey"></a>
--->
+  <img 
+    src="https://img.shields.io/github/downloads/Joyhak/QuickSwitch/total?style=flat&color=fb9233&labelColor=fb9233&label=Download" 
+    alt="Download"
+    width=140>
+</a>
 <br>
 <a href="https://github.com/JoyHak/QuickSwitch/discussions/new/choose">
-<img src="https://img.shields.io/github/discussions-search?query=repo%3AJoyHak%2FQuickSwitch%20is%3Aopen&style=flat&logo=TheConversation&logoColor=white&label=Ask%20Question" alt="Discussions"></a>
+  <img src="https://img.shields.io/github/discussions-search?query=repo%3AJoyHak%2FQuickSwitch%20is%3Aopen&style=flat&logo=TheConversation&logoColor=white&label=Ask%20Question" 
+    alt="Discussions"
+    width=110>
+</a>
 <a href="https://github.com/JoyHak/QuickSwitch/issues/new?template=bug-report.yaml">
-<img src="https://img.shields.io/github/issues-search?query=repo%3AJoyHak%2FQuickSwitch%20is%3Aopen%20label%3Abug&style=flat&logo=ghostery&logoColor=white&label=New%20Bug&color=fdc12c" alt="NewBug"></a>
+  <img src="https://img.shields.io/github/issues-search?query=repo%3AJoyHak%2FQuickSwitch%20is%3Aopen%20label%3Abug&style=flat&logo=ghostery&logoColor=white&label=New%20Bug&color=fdc12c" 
+    alt="New Bug"
+    width=90>
+</a>
 </div>
 
 Imagine you want to open/save a file. A dialog box will appear and you will need to manually search for the target folder. QuickSwitch can open it instantly:
@@ -34,9 +40,11 @@ Now you can install QuickSwitch or [explore](#appearance) advanced customization
 ## Installation
 
 <a href="https://github.com/JoyHak/QuickSwitch/releases/latest">
-<img src="https://img.shields.io/github/v/release/JoyHak/QuickSwitch?display_name=tag&style=flat" alt="Release"></a>
+  <img src="https://img.shields.io/github/v/release/JoyHak/QuickSwitch?display_name=tag&style=flat" alt="Release">
+</a>
 <a href="https://github.com/JoyHak/QuickSwitch/releases/latest">
-<img src="https://img.shields.io/github/downloads/Joyhak/QuickSwitch/total?style=flat&color=fb9233" alt="Downloads"></a>
+  <img src="https://img.shields.io/github/downloads/Joyhak/QuickSwitch/total?style=flat&color=fb9233" alt="Downloads">
+</a>
 <br><br>
 
 <!--
@@ -91,8 +99,6 @@ scoop update quickswitch
 </details>
 
 After installation press `Win+R` or `Win+Q`, type `QuickSwitch` and press `Enter` to launch installed package.
-
-### Manual installation
 -->
 
 1. [Download](https://github.com/JoyHak/QuickSwitch/releases/latest) the latest x64 or x32 archive depending on your system architecture. If you don't know it, start with the x64 version. *It is not recommended to run the x32 version on an x64 machine!*
@@ -516,7 +522,11 @@ You can also [disable UAC](https://superuser.com/a/1773044) and use low-level or
 
 ## Compiling
 
-[![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/JoyHak/QuickSwitch)
+<a href="https://deepwiki.com/JoyHak/QuickSwitch">
+  <img src="https://img.shields.io/badge/Ask%20DeepWiki-grey?style=flat&logo=deepl&color=131519"
+    alt="Ask DeepWiki"
+    width=140>
+</a>
 
 This app is written on [Autohotkey language](https://en.m.wikipedia.org/wiki/AutoHotkey) and cannot be compiled. However, it can be built into a single file using a special script.
 
@@ -545,18 +555,11 @@ You can change application metadata, such as version and description by changing
 
 Many people helped make QuickSwitch better! **Thank you all very much for your help and testing!** [You can become a valuable part of the project too](CONTRIBUTING.md).
 
-The history of QuickSwitch begins with [Gepruts](https://github.com/gepruts), who laid the foundation for switching between file dialogs and supported this project [until version 0.5](https://github.com/gepruts/QuickSwitch).
-
-After that, [DaWolfi, NotNull and Tuska](https://www.voidtools.com/forum/viewtopic.php?t=9881) added the first settings, color change options, and extended support for file managers.
-
-That's how the thread appeared on the Everything forum, and the version [v0.5dw9a](https://www.voidtools.com/forum/download/file.php?id=2235) was released, which I have continued to improved.
-
-The next version was [1.0](https://github.com/JoyHak/QuickSwitch/releases/tag/v1.0): source code was reduced and support for all XYplorer tabs was added. The function from [highend](https://www.xyplorer.com/xyfc/viewtopic.php?p=179654#p179654) helped with this.
-
-Up until version [1.5](https://github.com/JoyHak/QuickSwitch/releases/tag/1.5), active work was underway to optimize performance and display all tabs from all file managers. I had great difficulty with Total Commander and [Dalai](https://www.ghisler.ch/board/viewtopic.php?p=470238#p470238) suggested the algorithm for obtaining all tabs from Total Commander. [Horst](https://www.ghisler.ch/board/viewtopic.php?t=76254&start=105#p471017) patiently tested the algorithm over several days of work on it. Together, we laid the foundation for the Total Commander support that is still in use today.
-
-After the release, [Arsiendle](https://github.com/Arsiendle) sent a detailed report on the app's behavior. He helped identify minor and critical errors. His participation in testing helped to significantly improve the app.
-
-[Noticz](https://github.com/noticz) suggested algorithms for a dark theme, switching tabs in file managers using QuickSwitch, and extending the Black List for the [big 1.8 release](https://github.com/JoyHak/QuickSwitch/releases/tag/1.8). During the testing by [eddablin](https://github.com/eddablin) some issues was fixed.
-
-I also posted a message on the AutoHotkey discord server asking for help in fixing an ancient bug that caused the Menu to stuck on the screen, which has been known since 2007. [FuPeiJiang](https://github.com/FuPeiJiang) responded and helped resolve many issues with Menu. He helped make the main Menu stable and predictable.
+- [Gepruts](https://github.com/gepruts) - original founder and previous maintainer.
+- [DaWolfi, NotNull and Tuska](https://www.voidtools.com/forum/viewtopic.php?t=9881) - founders of  settings and multiple improvements.
+- [Horst](https://www.ghisler.ch/board/viewtopic.php?t=76254&start=105#p471017) - help with Total Commander and testing.
+- [Arsiendle](https://github.com/Arsiendle) - sent critical reports.
+- [FuPeiJiang](https://github.com/FuPeiJiang) - author of Menu popup algorithm.
+- [Noticz](https://github.com/noticz) - author of dark theme and some Explorer algorithms.
+- [Vingolf](https://github.com/Vingolf) - sent features and critical reports.
+- [Dalai](https://www.ghisler.ch/board/viewtopic.php?p=470238#p470238) - suggested config searching algorithm for Total Commander.
