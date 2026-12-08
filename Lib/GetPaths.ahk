@@ -1,20 +1,20 @@
 GetPaths(ByRef paths, _listerIndex := 0, _allDesktops := false, _activePaneOnly := false, _activeTabOnly := false, _showLockedTabs := false) {
     ; Requests paths from all applications whose window class
     ; is recognized as a known file manager class (in Z-order).
-    
-    if _allDesktops {   
+
+    if _allDesktops {
         ; Display all file managers windows from all virtual desktops
         _detectHiddenWindows := A_DetectHiddenWindows
         DetectHiddenWindows % "On"
     }
     if _listerIndex
         _classes := {}
-    
+
     ; Get file managers uniq IDs
-    WinGet, _winIdList, % "list", % "ahk_group ManagerClasses"    
+    WinGet, _winIdList, % "list", % "ahk_group ManagerClasses"
     Loop, % _winIdList {
         _winId := _winIdList%A_Index%
-        WinGet, _processId, % "pid", % "ahk_id " _winId
+        _processId := GetProcessId(_winId)
 
         if IsAppElevated(_processId)
             continue
@@ -37,18 +37,18 @@ GetPaths(ByRef paths, _listerIndex := 0, _allDesktops := false, _activePaneOnly 
         }
 
         try {
-            if _listerIndex {  
-                ; Skip this lister if it's current Z-order 
+            if _listerIndex {
+                ; Skip this lister if it's current Z-order
                 ; doesn't matches with the required Z-index
                 if _classes.hasKey(_winClass)
                     _classes[_winClass] += 1
                 else
                     _classes[_winClass] := 1
-                    
+
                 if (_listerIndex != _classes[_winClass])
-                    continue 
+                    continue
             }
-                
+
             if !(%_winClass%(_winId, paths, _activePaneOnly, _activeTabOnly, _showLockedTabs))
                 AddElevatedName(_processId)
 
@@ -60,9 +60,9 @@ GetPaths(ByRef paths, _listerIndex := 0, _allDesktops := false, _activePaneOnly 
             LogException(_ex)
         }
     }
-    
-    if _allDesktops  
-        DetectHiddenWindows % _detectHiddenWindows    
+
+    if _allDesktops
+        DetectHiddenWindows % _detectHiddenWindows
 }
 
 GetShortPath(ByRef path) {
@@ -160,7 +160,7 @@ GetClipboardPaths(_dataType) {
     try {
         Loop, parse, _clip, `n
         {
-            if ((_path := A_LoopField)             
+            if ((_path := A_LoopField)
              && ValidateDirectory("", _path)) {
                 ClipboardPaths.push([_path, "Clipboard"])
             }
@@ -174,15 +174,15 @@ GetFavoritePaths(ByRef paths, ByRef favoritesDir) {
     ; Analyzes shortcuts from FavoritesDir and adds the target path / working directory to the array along with metadata.
     ; Returns the number of added paths.
     _count := 0
-    
+
     static time := ""
     _time := ""
-    try {       
+    try {
         FileGetTime, _time, % favoritesDir, M
         if (_time != "" && _time = time)
             return 0
     }
-    time  := _time  
+    time  := _time
     paths := []
 
     Loop, files, % favoritesDir "\*.lnk", R
@@ -200,12 +200,12 @@ GetFavoritePaths(ByRef paths, ByRef favoritesDir) {
                 _icon := ExpandVariables(_icon)
             else
                 _icon := "Favorite"
-            
+
             if (_title := Trim(_title, " `t")) {
                 _title := ExpandVariables(_title)
                 paths.push([_path, _icon, _iconNumber, _title])
             } else {
-                paths.push([_path, _icon, _iconNumber])                
+                paths.push([_path, _icon, _iconNumber])
             }
             _count++
         } catch _ex {
@@ -223,7 +223,7 @@ ReadPinnedPaths(ByRef paths) {
             paths.push([A_LoopField, "Pin"])
         }
     }
-    
+
     return paths.length()
 }
 
@@ -237,7 +237,7 @@ WritePinnedPaths(ByRef paths) {
 
         _paths := LTrim(_paths, "|")
     }
-    
+
     WriteValue("PinnedPaths", _paths, "App")
     return _length
 }

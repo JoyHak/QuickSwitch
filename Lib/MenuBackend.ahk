@@ -32,7 +32,7 @@ SwitchPath(ByRef path, _fromMenu := "") {
     }
 
     ; If dialog owner is elevated, show error in Main
-    WinGet, _processId, pid, % "ahk_id " DialogId
+    _processId := GetProcessId(DialogId)
 
     if (IsAppElevated(_processId)
      || AddElevatedName(_processId))
