@@ -140,3 +140,7 @@ WinGetTitle(ByRef winId) {
 WinGetActive() {
     return DllCall("GetForegroundWindow", "Ptr")
 }
+
+IsWindow(ByRef winId) {
+    return DllCall("IsWindow", "Ptr", winId) 
+}
