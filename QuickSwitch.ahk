@@ -25,6 +25,7 @@ SetKeyDelay, -1
 SetWorkingDir, % A_ScriptDir
 CoordMode, % "Menu", % "Screen"
 CoordMode, % "Mouse", % "Screen"
+FileEncoding, % "UTF-8"
 
 INI         := ScriptName ".ini"     ; see Lib\Values.ahk for details about .ini
 ErrorsLog   := "Errors.log"          ; file for error dumps and tracing
