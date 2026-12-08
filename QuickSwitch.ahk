@@ -209,7 +209,7 @@ Loop {
 
     Last.DialogProcess := DialogProcess
     Last.DialogId  := DialogId
-    IsDialogClosed := !WinExist("ahk_id " DialogId)
+    IsDialogClosed := !IsWindow(DialogId)
 
 }   ; End of main loop
 

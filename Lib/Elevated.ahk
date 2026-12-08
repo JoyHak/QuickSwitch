@@ -9,7 +9,7 @@ AddElevatedName(ByRef processId) {
         return false
 
     ElevatedApps["updated"] := true
-    ElevatedApps[processId] := {elevated:  IsProcessElevated(processId), name: Format("{} ({})", GetProcessName(processId), processId)}
+    ElevatedApps[processId] := {elevated: IsProcessElevated(processId), name: Format("{} ({})", GetProcessName(processId), processId)}
     return true
 }
 
@@ -25,7 +25,7 @@ LogElevatedNames(_silent := false) {
     _names := ""
     for _pid, _info in ElevatedApps {
         try {
-            _isClosed := !WinExist("ahk_pid " _pid)
+            _isClosed := !ProcessExist(_pid)
             if _isClosed
                 _info["name"] .= " [closed]"
 
@@ -102,6 +102,11 @@ IsProcessElevated(ByRef processId) {
     DllCall("CloseHandle", "Ptr", _process)
 
     return _isElevated
+}
+
+ProcessExist(ByRef processId) {
+    Process, % "Exist", % processId
+    return ErrorLevel
 }
 
 GetCommandLine(ByRef processId) {
