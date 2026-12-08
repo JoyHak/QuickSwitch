@@ -59,6 +59,11 @@ IsAppElevated(ByRef processId) {
     return !A_IsAdmin && ElevatedApps.hasKey(processId) && ElevatedApps[processId]["elevated"]
 }
 
+ProcessExist(ByRef processId) {
+    Process, % "Exist", % processId
+    return ErrorLevel
+}
+
 ;─────────────────────────────────────────────────────────────────────────────
 ;
 IsProcessElevated(ByRef processId) {
@@ -72,11 +77,11 @@ IsProcessElevated(ByRef processId) {
     static TOKEN_QUERY_SOURCE                := 0x0010
     static TOKEN_ELEVATION                   := 20
     static advapi := DllCall("LoadLibrary", "str", "advapi32.dll", "ptr")
-    
+
     ; For debugging only
     _what := GetProcessName(processId) . " admin permission"
     _pid  := ". PID: " . processId
-    
+
     _process := DllCall("OpenProcess", "UInt", PROCESS_QUERY_INFORMATION, "Int", False, "UInt", processId, "Ptr")
     if ((_process = 0) || (_process = -1)) {
         _process := DllCall("OpenProcess", "UInt", PROCESS_QUERY_LIMITED_INFORMATION, "Int", False, "UInt", processId, "Ptr")
@@ -102,11 +107,6 @@ IsProcessElevated(ByRef processId) {
     DllCall("CloseHandle", "Ptr", _process)
 
     return _isElevated
-}
-
-ProcessExist(ByRef processId) {
-    Process, % "Exist", % processId
-    return ErrorLevel
 }
 
 GetCommandLine(ByRef processId) {
@@ -170,6 +170,29 @@ GetCommandLine(ByRef processId) {
     return StrGet(&buf, "UTF-16")
 }
 
+GetParentProcess(ByRef processId) {
+    ; https://www.autohotkey.com/boards/viewtopic.php?t=1428#p9115
+    if !(_snapId := DllCall("CreateToolhelp32Snapshot", "UInt", 2, "UInt", 0))  ; TH32CS_SNAPPROCESS
+        return
+
+    _size := A_PtrSize = 8 ? 568 : 556
+    VarSetCapacity(_entry, _size)
+    Numput(_size, _entry, 0, "UInt")  ; dwSize
+
+    _parentPid := 0
+    _next := DllCall("Process32FirstW", "ptr", _snapId, "ptr", &_entry)
+    while _next {
+        if (processId = NumGet(_entry, 8, "UInt")) {  ; th32ProcessID
+            _parentPid := NumGet(_entry, 16 + 2 * A_PtrSize, "UInt")  ; th32ParentProcessID
+            break
+        }
+        _next := DllCall("Process32NextW", "ptr", _snapId, "ptr", &_entry)
+    }
+
+    DllCall("CloseHandle", "ptr", _snapId)
+    return _parentPid
+}
+
 GetProcessName(ByRef processId, _includeExe := false) {
     WinGet, _name, % "ProcessName", % "ahk_pid " processId
     return _includeExe ? _name : SubStr(_name, 1, -4)
@@ -178,4 +201,9 @@ GetProcessName(ByRef processId, _includeExe := false) {
 GetWinProcess(ByRef winId, _includeExe := false) {
     WinGet, _name, % "ProcessName", % "ahk_id " winId
     return _includeExe ? _name : SubStr(_name, 1, -4)
+}
+
+GetProcessId(ByRef winId) {
+    WinGet, _pid, % "pid", % "ahk_id " winId
+    return _pid
 }
