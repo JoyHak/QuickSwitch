@@ -14,7 +14,7 @@ CabinetWClass(ByRef winId, ByRef paths, _activePaneOnly := false, _activeTabOnly
     ; Searches for active tab using Explorer window title. 
     ; Returns number of added paths
     _title := WinGetTitle(winId)
-    _activePath := false    
+    _activePath := ""    
     _length := paths.length()
 
     try {
@@ -181,7 +181,7 @@ Dopus(ByRef winId, ByRef paths, _activePaneOnly := false, _activeTabOnly := fals
     DllCall("GetWindowTextW", "ptr", winId, "str", _title, "int", WINDOW_TEXT_SIZE)
 
     _length := paths.length()
-    _activePath := false
+    _activePath := ""
     _activePosX := _activePosY := 0
     
     ; Pass every address bar ID to GetWindowTextW() and get it's text

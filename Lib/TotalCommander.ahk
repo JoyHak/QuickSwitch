@@ -18,48 +18,45 @@ TTOTAL_CMD(ByRef winId, ByRef paths, _activePaneOnly := false, _activeTabOnly :=
          , tabsFile     :=  tabsDir "\TotalTabs.tab"
          , lastWinId    :=  0
          , userIni      :=  ""
-    
+
     try {
         if (_activeTabOnly && _showLockedTabs)
             return GetTotalActiveTab(winId, paths)
-        
-        SendTotalUserCmd(winId, userCmd)       
+
+        SendTotalUserCmd(winId, userCmd)
         WaitForTabs(tabsDir, tabsFile)
-        
-        if _activeTabOnly
-            return GetTotalUnlockedTab(tabsFile, paths)
-        
-        return ParseTotalTabs(tabsFile, paths, _activePaneOnly, _showLockedTabs)
-        
+
+        return ParseTotalTabs(tabsFile, paths, _activePaneOnly, _activeTabOnly, _showLockedTabs)
+
     } catch _ex {
         ; Get proccess permissions
-        WinGet, _processId, % "pid", % "ahk_id " winId        
+        WinGet, _processId, % "pid", % "ahk_id " winId
         if (!A_IsAdmin && IsProcessElevated(_processId))
             throw Exception("Unable to get paths"
                           , "TotalCmd admin permission"
                           , _ex.what " " _ex.message " " _ex.extra)
-        
+
         ; Check if required dir exists
-        _dirWasCreated := false 
+        _dirWasCreated := false
         if !FileExist(tabsDir) {
             FileCreateDir % tabsDir
             _dirWasCreated := true
         }
-        
+
         ; Create user command and retry
         if (lastWinId != winId) {
             LogInfo("Required to create user command: [" userCmd "]", "NoTraytip")
             userIni := GetTotalIni(winId, _processId)
         }
         lastWinId := winId
-        
+
         ; Retry if user command or new dir was successfully created
         if (CreateTotalUserCmd(userIni, userCmd, internalCmd, tabsFile)
          || _dirWasCreated) {
             return TTOTAL_CMD(winId, paths, _activePaneOnly, _activeTabOnly, _showLockedTabs)
         }
-        
-        ; The user command already exists. Re-throw exception to the caller      
+
+        ; The user command already exists. Re-throw exception to the caller
         throw _ex
     }
 }
