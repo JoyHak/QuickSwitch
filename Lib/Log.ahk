@@ -3,7 +3,7 @@ LIBRARY MUST BE IMPORTED FIRST!
 
 Contains functions for displaying and dumping errors, tracing application execution.
 Any user notification functions should be placed here.
-All unexpected exceptions should passed to `LogException()` in the `catch {}` block. 
+All unexpected exceptions should passed to `LogException()` in the `catch {}` block.
 All expected exceptions should be passed to `LogError()` with a short friendly message, brief reason and technical details.
 
 "ErrorsLog" param must be a path to a write-accessible file (with any extension).
@@ -24,6 +24,22 @@ MsgError(_text) {
         return true
 
     return false
+}
+
+Terminate(_text := "", _openIssues := true) {
+    global ScriptName
+
+    _msg := Trim(_text "`n" ScriptName " will be terminated.")
+    if _openIssues {
+        _msg .= "`n`nDo you want to report about it?"
+        MsgBox, % (4 + 16 + 262144),, % _msg
+        IfMsgBox, % "yes"
+            TrayIssueTracker()
+    } else {
+        MsgBox, % (16 + 262144),, % _msg
+    }
+ 
+    ExitApp
 }
 
 LogError(_message := "Unknown error", _what := "LogError", _extra := "", _silent := false) {
@@ -62,7 +78,7 @@ LogException(_ex, _offset := 1, _silent := false) {
 
     if !_silent
         TrayTip, % ScriptName ": " _what " error", % _msg,, 0x2
-    
+
     ++ErrorsCount
     return ""
 }
@@ -112,15 +128,15 @@ LogHeader() {
 
 LogVersion(_enforce := false) {
     global INI, ErrorsLog, ScriptVersion
-    
+
     _version := A_ScriptName " x" (A_PtrSize * 8) " v" ScriptVersion
     _lastVersion := ""
-    
+
     if IsFile(INI) {
         _lastVersion := ReadValue("Version", "App", A_Space)
         try WriteValue("Version", _version, "App")
     }
-    
+
     if (_enforce || _lastVersion != _version) {
         FileAppend, % "`n`n" _version "`n`n", % ErrorsLog
     }
@@ -166,7 +182,7 @@ InitLog() {
         if !IsFile(ErrorsLog) {
             LogHeader()
             LogVersion(true)
-        } else {            
+        } else {
             LogVersion(false)
         }
 
@@ -184,26 +200,26 @@ InitWelcomeMessage() {
     ; Displays welcome notification if no errors occured
     global IsNewUser, ErrorsLog, ErrorsCount, ScriptName
     static REG_PATH := "HKEY_CURRENT_USER\Software\QuickSwitch"
-    
+
     if !IsNewUser {
         return true
     }
     if (ErrorsCount >= 1) {
         return false
     }
-    
+
     _key := ""
     try RegRead, _key, % REG_PATH, % "SuppressWelcomeMessage"
     if _key
         return true
-    
-    try {        
+
+    try {
         TrayTip, % ScriptName " installed successfully", % "
         (LTrim Join`s
         Open any file dialog (e.g. open notepad.exe and press Ctrl+Shift+S).`n`n
         Press Ctrl+Q to open the Menu.
         )", 100
-        
+
         IsNewUser := false
         try RegWrite, % "REG_DWORD", % REG_PATH, % "SuppressWelcomeMessage", 1
         return true
@@ -211,7 +227,7 @@ InitWelcomeMessage() {
     return false
 }
 
-;@Ahk2Exe-IgnoreBegin 
+;@Ahk2Exe-IgnoreBegin
 Timer(R := 0) {
     /*
     Measure script performance

@@ -7,7 +7,7 @@ SendMessage(ByRef winId, _message := 74, ByRef wParam := 0, ByRef lParam := 0) {
         return ErrorLevel
     } catch _ex {
         throw Exception("Unable to send message"
-                      , GetWinProcess(winId) " message"
+                      , GetProcessName(winId) " message"
                       , Format("`nHWND: {:d} Message: {} wParam: {} lParam: {}`nDetails: {}"
                       , winId, _message, wParam, lParam, _ex.what " " _ex.message " " _ex.extra))
     }

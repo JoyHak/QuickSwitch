@@ -64,7 +64,7 @@ if IsFile(INI) {
     ReadValues()
     ReadDialogs()
     ReadPinnedPaths(PinnedPaths)
-    Last.AutoStartup  := AutoStartup 
+    Last.AutoStartup  := AutoStartup
 } else {
     IsNewUser := true
     Last.AutoStartup  := false
@@ -114,8 +114,8 @@ Loop {
                 WinWaitNotActive, % "ahk_id " DialogId
                 continue
             }
-            
-            DialogProcess := GetWinProcess(DialogId, true)
+
+            DialogProcess := GetProcessName(DialogId, true)
             DialogTitle   := WinGetTitle(DialogId)
             FingerPrint   := DialogProcess "___" DialogTitle
 
@@ -134,7 +134,7 @@ Loop {
                 DialogAction := AutoSwitch
             }
         }
-        
+
         ; Get paths for Menu sections
         if (ShowFavorites && IsDialogClosed)
             GetFavoritePaths(FavoritePaths, FavoritesDir)
@@ -191,12 +191,8 @@ Loop {
     } catch GlobalEx {
         LogException(GlobalEx)
 
-        if (ErrorsCount > 10) {
-            if MsgError("Too many errors occurred in a short period of time.`nDo you want to report about it?")
-                TrayIssueTracker()
-
-            ExitApp
-        }
+        if (ErrorsCount > 10)
+            Terminate("Too many errors occurred in a short period of time.")
     }
 
     Sleep 200
@@ -214,10 +210,7 @@ Loop {
 }   ; End of main loop
 
 
-if MsgError("An error occurred while waiting for the file dialog to appear.`nDo you want to report about error?")
-    TrayIssueTracker()
-
-ExitApp
+Terminate("An error occurred while waiting for the file dialog to appear.")
 
 ;@Ahk2Exe-IgnoreBegin Alt + Tilde ~ (or backtick `)
 !sc029::
