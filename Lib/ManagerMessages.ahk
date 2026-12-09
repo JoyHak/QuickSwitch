@@ -17,16 +17,30 @@ SendMessageW(_winId, _message := 74, _wParam := 0, _lParam := 0) {
     return DllCall("SendMessageW", "Ptr", _winId, "Uint", _message, "Ptr", _wParam, "Ptr", _lParam)
 }
 
-SendExplorerPath(ByRef winId, ByRef path) {
+SendExplorerPath(ByRef winId, _path) {
     try {
         _shellApp := 0
         _shellApp := ComObjCreate("Shell.Application")
         
         for _win in _shellApp.windows {
-            if (winId = _win.hwnd) {
-                _win.Navigate(Trim(path, " ""\/"))
-                break
-            }
+            if (winId != _win.hwnd)
+                continue
+            
+            ; Remove the added quotes
+            if (SubStr(_path, 1, 1) = Chr(34))
+                _path := SubStr(_path, 2)
+            if (SubStr(_path, StrLen(_path), 1) = Chr(34))
+                _path := SubStr(_path, 1, StrLen(_path) - 1)
+
+            ; Preserve UNC prefixes
+            _path := StrReplace(_path, "/", "\")
+            if (SubStr(_path, 1, 2) = "\\")
+                _path := RTrim(_path, "\")
+            else
+                _path := Trim(_path, "\")
+            
+            _win.Navigate(_path)
+            break
         }
     } catch _ex {
         LogException(_ex)
