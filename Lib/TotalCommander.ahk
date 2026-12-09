@@ -6,10 +6,9 @@
 
 TTOTAL_CMD(ByRef winId, ByRef paths, _activePaneOnly := false, _activeTabOnly := false, _showLockedTabs := false) {
     /*
-        Requests tabs file.
-
-        If unsuccessful, searches for the location of wincmd.ini to create usercmd.ini
-        in that directory with the EM_ user command to export tabs to the file
+    Requests tabs file.
+    If unsuccessful, searches for the location of `wincmd.ini` to create `usercmd.ini`
+    in that directory with the `EM_*` user command to export tabs to the file
     */
 
     static userCmd      :=  "EM_ScriptCommand_QuickSwitch_SaveAllTabs2"

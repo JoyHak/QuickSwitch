@@ -4,3 +4,6 @@
 *.csv
 /Releas*/
 /Favorites/
+/Utilities/Contributors.ps1
+/Utilities/Share.ps1
+/Tests/Temp
