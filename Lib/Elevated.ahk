@@ -8,7 +8,7 @@ AddElevatedName(ByRef processId) {
     if (A_IsAdmin || ElevatedApps.hasKey(processId))
         return false
 
-    ElevatedApps["updated"] := true
+    ElevatedApps.updated := true
     ElevatedApps[processId] := {elevated: IsProcessElevated(processId), name: Format("{} ({})", GetProcessName(processId), processId)}
     return true
 }
@@ -18,19 +18,19 @@ LogElevatedNames(_silent := false) {
     ; Non-existing processes are deleted
     global ElevatedApps, ScriptName
 
-    if !(ElevatedApps["updated"])
+    if !(ElevatedApps.updated)
         return ""
 
-    ElevatedApps["updated"] := false
+    ElevatedApps.updated := false
     _names := ""
     for _pid, _info in ElevatedApps {
         try {
             _isClosed := !ProcessExist(_pid)
             if _isClosed
-                _info["name"] .= " [closed]"
+                _info.name .= " [closed]"
 
-            if _info["elevated"]
-                _names .= _info["name"] . ", "
+            if _info.elevated
+                _names .= _info.name . ", "
 
             if _isClosed
                 ElevatedApps.delete(_pid)
@@ -47,27 +47,17 @@ LogElevatedNames(_silent := false) {
        Unable to get paths from " _names "
        Run this apps as non-admin or run " ScriptName " as admin | with UI access
      )"
-    , "admin permission"
-    , "`nUnable to send messages to these processes"
-    , _silent)
+    , "admin permission", , _silent)
 
     return _names
 }
 
 IsAppElevated(ByRef processId) {
     global ElevatedApps
-    return !A_IsAdmin && ElevatedApps.hasKey(processId) && ElevatedApps[processId]["elevated"]
+    return !A_IsAdmin && ElevatedApps.hasKey(processId) && ElevatedApps[processId].elevated
 }
 
-ProcessExist(ByRef processId) {
-    Process, % "Exist", % processId
-    return ErrorLevel
-}
-
-;─────────────────────────────────────────────────────────────────────────────
-;
 IsProcessElevated(ByRef processId) {
-;─────────────────────────────────────────────────────────────────────────────
     ; Checks if the process is running as administrator
     ; https://www.autohotkey.com/boards/viewtopic.php?t=26700
 
@@ -108,6 +98,7 @@ IsProcessElevated(ByRef processId) {
 
     return _isElevated
 }
+
 
 GetCommandLine(ByRef processId) {
     ; https://www.autohotkey.com/boards/viewtopic.php?p=526409#p526409
@@ -170,7 +161,7 @@ GetCommandLine(ByRef processId) {
     return StrGet(&buf, "UTF-16")
 }
 
-GetParentProcess(ByRef processId) {
+GetParentProcessId(ByRef processId) {
     ; https://www.autohotkey.com/boards/viewtopic.php?t=1428#p9115
     if !(_snapId := DllCall("CreateToolhelp32Snapshot", "UInt", 2, "UInt", 0))  ; TH32CS_SNAPPROCESS
         return
@@ -198,12 +189,12 @@ GetProcessName(ByRef processId, _includeExe := false) {
     return _includeExe ? _name : SubStr(_name, 1, -4)
 }
 
-GetWinProcess(ByRef winId, _includeExe := false) {
-    WinGet, _name, % "ProcessName", % "ahk_id " winId
-    return _includeExe ? _name : SubStr(_name, 1, -4)
-}
-
 GetProcessId(ByRef winId) {
     WinGet, _pid, % "pid", % "ahk_id " winId
     return _pid
+}
+
+ProcessExist(ByRef processId) {
+    Process, % "Exist", % processId
+    return ErrorLevel
 }
