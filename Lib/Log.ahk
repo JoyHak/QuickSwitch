@@ -239,3 +239,41 @@ Timer(R := 0) {
     return !DllCall("QueryPerformanceCounter", "Int64P", Q) + (R ? (P := Q) / F : (Q - P) / F)
 }
 ;@Ahk2Exe-IgnoreEnd
+
+GetErrorMessage(_code := "") {
+    ; Get readable error message for Windows error code
+    ; https://github.com/AutoHotkey/AutoHotkey/blob/9d0f7605ffb5df274abe448c785d36e0551e72ed/source/script2.cpp#L3142-L3166
+    if (_code = "")
+        _code := A_LastError
+
+    _code += 0   ; cast to Int
+    if (_code < 0 || _code > 0x7FFFFFFF) {
+        _unsignedCode := (_code < 0) ? _code + 0x100000000 : _code
+        _prefix := Format("(0x{:X}) ", _unsignedCode)
+    } else {
+        _prefix := "(" _code ") "
+    }
+
+    _text := ""
+    _chars := 2048
+    VarSetCapacity(_text, _chars * 2, 0)
+
+    ; FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS
+    static FORMAT_MESSAGE_FROM_SYSTEM := 0x1000
+    static FORMAT_MESSAGE_IGNORE_INSERTS := 0x200
+
+    _length := DllCall("FormatMessage"
+        , "UInt", FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS
+        , "Ptr",  0
+        , "UInt", _code
+        , "UInt", 0
+        , "Str",  _text
+        , "UInt", _chars
+        , "Ptr",  0
+        , "UInt")
+
+    if (_length)
+        _text := RTrim(_text, "`r`n")
+
+    return _prefix . _text
+}
