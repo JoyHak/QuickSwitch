@@ -1,16 +1,22 @@
 <a href="https://deepwiki.com/JoyHak/QuickSwitch">
-<img src="https://deepwiki.com/badge.svg" alt="Ask DeepWiki"></a><br>
-QuickSwitch is divided into many libraries that interact closely with each other. Each library is not an independent separate unit, as it can depend on other libraries. The correct initialization order for each library is written in the [main file](../QuickSwitch.ahk).
+  <img src="https://img.shields.io/badge/Ask%20DeepWiki-grey?style=flat&logo=deepl&color=131519"
+    alt="Ask DeepWiki"
+    width=140>
+</a>
+<br>
+
+QuickSwitch is divided into many libraries that interact closely with each other. Each library is not an independent separate unit, as it can depend on other libraries. The correct initialization order for each library is written in the [main file](https://github.com/JoyHak/QuickSwitch/blob/main/QuickSwitch.ahk).
 
 Paths from Total Commander are retrieved in [TotalCommander.ahk](https://github.com/JoyHak/QuickSwitch/blob/main/Lib/TotalCommander.ahk) lib, [see documentation here](https://github.com/JoyHak/QuickSwitch/tree/main/Lib/TotalCommander).
 
 | Library          | Purpose                                    |     | Description                                                                                                                                                                                                                                                     |
 | ---------------- | ------------------------------------------ | --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Log              | Write errors to the log file               |     | Contains functions to determine the cause of any issue. All unexpected exceptions are passed to `LogException()` in the `catch {}` block. All expected exceptions are passed to `LogError()` with a short friendly message, brief reason and technical details. |
+| String           | Basic string operations                    |     | Contains functions to operate on strings and paths.                                                                                                                                                                                                             |
 | Tray             | Open specifc options                       |     | Contains functions that are responsible for Tray menu and it's items behavior.                                                                                                                                                                                  |
 | Values           | Declare, validate and save global values   |     | Contains all global variables necessary for the application; validators of values; functions for read / write to the `INI` configuration. If `INI` can't be created, app always uses the default values.                                                        |
 | FileDialogs      | Get dialog type, fill the dialog           |     | Contains functions for determining whether an open window is a file dialog; for filling it with the specified path.                                                                                                                                             |
-| Elevated         | Get and store process status               |     | Contains functions for determing and saving PID of elevated process in the dictionary.                                                                                                                                                                          |
+| Elevated         | Get and store process status               |     | Contains functions for determing elevated processes; getting information about them.                                                                                                                                                                            |
 | Windows          | Interact with other windows                |     | Contains functions for interacting with windows.                                                                                                                                                                                                                |
 | ManagerMessages  | Send message to other process              |     | Contains functions for communication between different processes.                                                                                                                                                                                               |
 | ManagerClasses   | Get paths from a specific file manager     |     | Contains functions for getting paths from specific file manager. The name of each function corresponds to the class of the file manager window.                                                                                                                 |
