@@ -37,12 +37,14 @@ ManagersPaths  := []
 ClipboardPaths := []
 
 #Include <Log>
+#Include <String>
 #Include <Tray>
 #Include <Values>
-#Include <FileDialogs>
 
 #Include <Elevated>
 #Include <Windows>
+
+#Include <FileDialogs>
 #Include <ManagerMessages>
 #Include <ManagerClasses>
 #Include <TotalCommander>

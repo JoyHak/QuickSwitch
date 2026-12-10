@@ -156,7 +156,7 @@ GetTotalPathIni(ByRef totalPid) {
     WinGet, _winPath, % "ProcessPath", % "ahk_pid " totalPid
 
     ; Remove exe name
-    _winPath := SubStr(_winPath, 1, InStr(_winPath, "\",, -12))
+    _winPath := SliceToStr(_winPath, "\")
 
     _ini := ""
     Loop, Files, % _winPath "wincmd.ini", R

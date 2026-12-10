@@ -114,7 +114,7 @@ GetShortPath(ByRef path) {
             if (_length > DirNameLength)
                 _shortPath .= ShortNameIndicator
 
-            if (_index == _stop)
+            if (_index = _stop)
                 break
 
             _shortPath .= PathSeparator

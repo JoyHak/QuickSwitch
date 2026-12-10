@@ -30,5 +30,5 @@ GetTotalIni(ByRef winId, ByRef processId) {
                         , "File `'" _ini "`' not found. Change your TC configuration settings")
 
     LogInfo("Found TotalCmd config: `'" _ini "`'", "NoTraytip")
-    return SubStr(_ini, 1, InStr(_ini, "\",, -1)) . "usercmd.ini"
+    return SliceToStr(_ini, "\") . "usercmd.ini"
 }
