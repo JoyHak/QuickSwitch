@@ -26,11 +26,12 @@ WinMoveBottom(_winId) {
         , "int", 0, "int", 0, "int", 0, "int", 0
         , "uint", SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE
         , "int") {
+            _error := A_LastError
             WinGetClass, _class, % "ahk_id " _winId
             
             throw Exception(Format("Unable to move {} ({}) to the bottom", _class, _winId)
             , "SetWindowPos"
-            , "Last error: " A_LastError)
+            , GetErrorMessage(_error))
     }
     return true
 }

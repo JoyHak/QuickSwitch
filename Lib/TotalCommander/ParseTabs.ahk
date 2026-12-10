@@ -13,7 +13,8 @@ WaitForTabs(ByRef tabsDir, ByRef tabsFile, _attempts := 3) {
        throw Exception("Tabs directory doesn't exist"
                      , "TotalCmd tabs"
                      , "Please create it manually: '" tabsDir "'")
-
+    
+    _code := 0
     loop % _attempts {
         ; Wait for the write changes with timeout
         _result := DllCall("WaitForSingleObject", "ptr", _notificationId, "uint", 500)
@@ -31,7 +32,8 @@ WaitForTabs(ByRef tabsDir, ByRef tabsFile, _attempts := 3) {
             , "uint", 0, "uint", 0
             , "uint", 3                   ; Open only if exists
             , "uint", 0, "uint", 0)
-
+        
+        _code := A_LastError
         if (_fileId = -1) {
             ; File is being used
             Sleep 50
@@ -47,7 +49,7 @@ WaitForTabs(ByRef tabsDir, ByRef tabsFile, _attempts := 3) {
 
     throw Exception("Unable to access tabs"
         , "TotalCmd tabs"
-        , "`nWatcher result: " _result " Last error: " A_LastError)
+        , _code ? GetErrorMessage(_code) : "")
 }
 
 ParseTotalTabs(ByRef tabsFile, ByRef paths, _activePaneOnly := false, _activeTabOnly := false, _showLockedTabs := false) {

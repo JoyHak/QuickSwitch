@@ -24,7 +24,7 @@ SetMenuFont(_name := "", _size := 0, _weight := 0, _isItalic := -1) {
         , "UInt", 0) {
         return LogError("Unable to retrieve system font"
                       , "menu font"
-                      , "Result: " A_LastError)
+                      , GetErrorMessage())
     }
     
     ; Get pointer to lfMenuFont
@@ -58,7 +58,7 @@ SetMenuFont(_name := "", _size := 0, _weight := 0, _isItalic := -1) {
         , "UInt", SPIF_UPDATEINIFILE | SPIF_SENDCHANGE) {
         return LogError("Unable to set system font"
                       , "menu font"
-                      , "Result: " A_LastError)
+                      , GetErrorMessage())
     }
     
     ; Allow system time to broadcast WM_SETTINGCHANGE and update UI
