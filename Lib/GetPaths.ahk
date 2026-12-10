@@ -168,6 +168,9 @@ GetClipboardPaths(_dataType) {
     } catch _ex {
         LogException(_ex)
     }
+    
+    ; Force menu update
+    DeleteMenu()
 }
 
 GetFavoritePaths(ByRef paths, ByRef favoritesDir) {
