@@ -27,14 +27,14 @@ SendExplorerPath(ByRef winId, _path) {
                 continue
             
             ; Remove the added quotes
-            if (SubStr(_path, 1, 1) = Chr(34))
+            if IsStr(_path, Chr(34), 1)
                 _path := SubStr(_path, 2)
-            if (SubStr(_path, StrLen(_path), 1) = Chr(34))
+            if IsStr(_path, Chr(34), StrLen(_path))
                 _path := SubStr(_path, 1, StrLen(_path) - 1)
 
             ; Preserve UNC prefixes
             _path := StrReplace(_path, "/", "\")
-            if (SubStr(_path, 1, 2) = "\\")
+            if IsStr(_path, "\\", 1)
                 _path := RTrim(_path, "\")
             else
                 _path := Trim(_path, "\")

@@ -166,7 +166,7 @@ EnumFontFamilies(_lpelfe, _lpntme, _fontType, _lParam) {
     _font := StrGet(_lpelfe + 28, "UTF-16")
 
     ; Skip vertical fonts
-    if (SubStr(_font, 1, 1) = "@")
+    if IsStr(_font, "@", 1)
         return 1
 
     ; Check exclusions
