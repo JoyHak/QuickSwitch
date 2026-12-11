@@ -127,12 +127,15 @@ SetDefaultValues() {
     MainKey       := "^sc10"  ; Ctrl+Q
     EnforceKey    := EnforceMousePlaceholder
     IconsDir      := "Icons"
-    Last.IconsDir := IconsDir
     FavoritesDir  := "Favorites"
     
     MainIcon     := IconsDir "\QuickSwitch.ico"
     if !IsFile(MainIcon)
         MainIcon := ""
+    if !IsPath(IconsDir)
+        IconsDir := ""
+    
+    Last.IconsDir := IconsDir
 }
 
 ;─────────────────────────────────────────────────────────────────────────────
