@@ -186,35 +186,3 @@ ValidateDirectory(_paramName, ByRef path, _associatedParamName := "", ByRef asso
 
     return _paramName "=" path "`n" _associatedParamName
 }
-
-ValidateFile(_filePath) {
-    ; Collects debugging information about the file and attempts to read it.
-    _extra := "Cant write data to the file"
-
-    if !_filePath {
-        _extra := "File path is empty"
-    } else if !IsFile(_filePath) {
-        _extra := "Unable to create file"
-    } else {
-        _file := FileOpen(_filePath, "r")
-
-        if !IsObject(_file) {
-            FileGetAttrib, _attr, % _filePath
-            _extra := "Unable to get access to the file"
-        } else {
-            _extra     := "`nReading existing file`n"
-
-            _firstLine := RTrim(_file.readLine(), " `r`n")
-            _extra     .= Format("Encoding: {} First line: {}, Size in bytes: {} HWND: {}`n"
-                                 , _file.encoding, _firstLine, _file.length, _file.handle)
-        }
-        _file.Close()
-
-        try {
-            FileGetAttrib, _attr, % _filePath
-            _extra .= "File attributes: " _attr
-        }
-    }
-
-    return "'" _filePath "' - " _extra "`n"
-}

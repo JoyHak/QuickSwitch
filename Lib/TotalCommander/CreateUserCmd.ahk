@@ -18,12 +18,12 @@ CreateTotalUserCmd(ByRef ini, ByRef userCmd, ByRef internalCmd, ByRef param := "
 
             if IsFile(ini) {
                 ; Set normal attributes (write access)
-                FileSetAttrib, % "n", % ini
+                FileSetAttrib, % "N", % ini
                 sleep, 20 * A_Index
 
                 FileGetAttrib, _attr, % ini
                 if InStr(_attr, "R")
-                    throw Exception("Unable to get write access", "")
+                    throw Exception("File is read-only", "")
             }
 
             ; Create new section
@@ -36,14 +36,14 @@ CreateTotalUserCmd(ByRef ini, ByRef userCmd, ByRef internalCmd, ByRef param := "
 
             )", % ini
 
-            sleep, 50 * A_Index
+            Sleep, 50 * A_Index
         }
         throw Exception("Unable to create configuration", "")
 
     } catch _e {
-        throw Exception("Please create this file manually: `'" ini "`'"
+        throw Exception("Please create usercmd manually: `'" ini "`'"
                       , "TotalCmd config"
-                      , _e.what " " _e.message " " _e.extra "`n"
-                      . ValidateFile(ini))
+                      , _e.what " " _e.message " " _e.extra
+                      . GetFileError(ini, A_LastError, true))
     }
 }

@@ -294,3 +294,39 @@ GetErrorMessage(_code := "") {
 
     return _prefix . _text
 }
+
+GetFileError(_filePath, _errorCode := "", _isWrite := false) {
+    ; Collects debug information about the file.
+    
+    if (_errorCode && _errorCode != 183) {
+        _extra := GetErrorMessage(_errorCode) . "`n"
+    } else {
+        _extra := ""
+    }
+
+    if !_filePath {
+        _extra .= "File path is empty"
+    } else if !IsFile(_filePath) {
+        _extra .= "File not found"
+    } else {
+        _attr := ""
+        try FileGetAttrib, _attr, % _filePath
+        if (_isWrite && InStr(_attr, "R"))
+            _extra .= "File is read-only`n"
+        
+        _file := FileOpen(_filePath, "r")
+
+        if !IsObject(_file) {
+            _extra .= "Unable to get read access"
+        } else {
+            _extra .= Format("Encoding: {} size: {} KB"
+                           , _file.encoding, _file.length >> 10)
+        }
+        _file.Close()
+        
+        if _attr
+            _extra .= " attributes: " _attr
+    }
+
+    return "`n" _extra "`n"
+}
