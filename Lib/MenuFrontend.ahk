@@ -143,9 +143,9 @@ AddMenuPaths(ByRef paths, _function) {
 
         Menu, % "ContextMenu", % "Insert",, % _title, % _function
         if _options.hasKey(3)
-            AddMenuIcon(_title, _options[2], _options[3] + 0)
+            AddMenuIcon(_index "&", _options[2], _options[3] + 0)
         else
-            AddMenuIcon(_title, _options[2])
+            AddMenuIcon(_index "&", _options[2])
     }
 }
 
