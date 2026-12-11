@@ -306,6 +306,19 @@ ExpandVariables(_path) {
     return _path
 }
 
+ResolvePath(ByRef path) {
+    _len := DllCall("GetFullPathNameW", "Ptr", &path, "UInt", 0, "Ptr", 0, "Ptr", 0, "UInt")
+    if (!_len)
+        return path
+    
+    VarSetCapacity(_path, _len * 2, 0)
+    _pathLen := DllCall("GetFullPathNameW", "Ptr", &path, "UInt", _len, "Ptr", &_path, "Ptr", 0, "UInt")
+    if (!_pathLen)
+        return path
+    
+    return StrGet(&_path, _pathLen)
+}
+
 ;─────────────────────────────────────────────────────────────────────────────
 ;
 ValidateDirectory(_paramName, ByRef path, _associatedParamName := "", ByRef associatedParam := false) {
@@ -324,11 +337,16 @@ ValidateDirectory(_paramName, ByRef path, _associatedParamName := "", ByRef asso
     static shlwapi := DllCall("GetModuleHandle", "str", "Shlwapi", "ptr")
     static IsPath  := DllCall("GetProcAddress", "Ptr", shlwapi, "astr", "PathIsDirectoryW", "ptr")
 
-    ; Filter the path
     path := Trim(path, " `t'""")
-    path := RTrim(path, "\/.")
-    path := StrReplace(path, "/" , "\")
     path := ExpandVariables(path)
+    
+    ; Preserve leading UNC separator.
+    if !IsStr(path, "\\", 1) {
+        ; Preserve special paths
+        path := ResolvePath(path)
+        path := Trim(path, "\/.")
+    }    
+    
     _path := path
 
     loop, 2 {
@@ -339,7 +357,6 @@ ValidateDirectory(_paramName, ByRef path, _associatedParamName := "", ByRef asso
 
             return _paramName "=" path "`n" _associatedParamName
         }
-
         ; If this is a file or an incorrect directory, slice the path
         if !(_len := InStr(path, "\",, -1))
             break
