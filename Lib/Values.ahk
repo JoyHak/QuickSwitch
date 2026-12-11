@@ -419,7 +419,15 @@ ValidateKey(_paramName, _sequence, _prefix := "", _state := "On", _function := "
 
 OnExitCleanup() {
     global
-    
-    WritePinnedPaths(PinnedPaths)
-    WriteDialogs()
+    local _ex
+
+    try 
+        WritePinnedPaths(PinnedPaths)
+    catch _ex
+        LogException(_ex)
+        
+    try 
+        WriteDialogs()
+    catch _ex
+        LogException(_ex)    
 }
