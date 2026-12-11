@@ -160,15 +160,30 @@ GetClipboardPaths(_dataType) {
     try {
         Loop, parse, _clip, `n
         {
-            if ((_path := A_LoopField)
-             && ValidateDirectory("", _path)) {
+            if !(_path := A_LoopField)
+                continue
+            
+            ; Resolve and normalize
+            if ValidateDirectory("", _path) {
                 ClipboardPaths.push([_path, "Clipboard"])
+                continue
             }
+
+            if !IsFile(_path)
+                continue
+            
+            ; Get location of the resolved file
+            if !(_len := InStr(_path, "\",, -1))
+                continue
+
+            _path := SubStr(_path, 1, _len - 1)
+            if ValidateDirectory("", _path)
+                ClipboardPaths.push([_path, "Clipboard"])
         }
     } catch _ex {
         LogException(_ex)
     }
-    
+
     ; Force menu update
     DeleteMenu()
 }
@@ -193,10 +208,10 @@ GetFavoritePaths(ByRef paths, ByRef favoritesDir) {
         try {
             FileGetShortcut, % A_LoopFileFullPath, _path, _workingDir,, _title, _icon, _iconNumber
 
-            if !(_path && ValidateDirectory("", _path))
+            if (!_path || !ValidateDirectory("", _path))
                 _path := _workingDir
 
-            if !(_path && ValidateDirectory("", _path))
+            if (!_path || !ValidateDirectory("", _path))
                 continue
 
             if _icon
