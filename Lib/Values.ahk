@@ -230,26 +230,24 @@ WriteValues() {
     } catch {
         LogError("Please create INI with UTF-16 LE BOM encoding manually: '" INI "'"
                , "config"
-               , ValidateFile(INI))
+               , GetFileError(INI, A_LastError, true))
     }
 }
 
 WriteValue(_paramName, _value, _section) {
     global INI
     
-    try {
-        if (_section = "")
-            throw Exception("Section cannot be empty")    
-        if (_section = "Global")
-            throw Exception("The value will be overwritten in WriteValues()")
-            
+    if (_section = "")
+        throw Exception("Section cannot be empty")    
+    if (_section = "Global")
+        throw Exception("The value will be overwritten in WriteValues()")
+    
+    try {            
         IniWrite, % _value, % INI, % _section, % _paramName
-    } catch _ex {
-        _ex.what  .= " " _paramName
-        _ex.extra .= " " ValidateFile(INI)
-        _ex.message := "Unable to write """ _paramName """ to [" _section "]. " . _ex.message
-        
-        throw _ex    
+    } catch {        
+        throw Exception("Unable to write """ _paramName """ to [" _section "]"
+                      , "write " _paramName
+                      , GetFileError(INI, A_LastError, true))    
     }
 }
 
@@ -281,7 +279,7 @@ ReadValue(_paramName, _section := "Global", _default := "") {
     if (_value = "ERROR") {
         throw Exception("Parameter """ _paramName """ not found in [" _section "]"
                       , _paramName " read"
-                      , ValidateFile(INI))
+                      , GetFileError(INI, A_LastError))
     }
     
     return _value

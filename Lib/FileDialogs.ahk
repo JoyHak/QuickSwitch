@@ -89,5 +89,11 @@ WriteDialogs() {
         _str .= _dialog "=" _action "`n"
     }
     
-    try IniWrite, % Trim(_str), % INI, % "Dialogs"
+    try {
+        IniWrite, % Trim(_str), % INI, % "Dialogs"
+    } catch {
+        throw Exception("Unable to write file dialogs"
+                      , "write file dialogs"
+                      , GetFileError(INI, A_LastError, true))      
+    }
 }
