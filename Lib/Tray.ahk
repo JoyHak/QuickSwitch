@@ -1,7 +1,7 @@
 ; These functions are responsible for Tray menu and it's items behavior.
 
 InitTrayMenu() {
-    global MainIcon
+    global MainIcon, ScriptDescription
     Menu, % "Tray", % "NoStandard"
     Menu, % "Tray", % "DeleteAll"
 
@@ -18,6 +18,7 @@ InitTrayMenu() {
     Menu, % "Tray", % "Default", % "&Menu"
     Menu, % "Tray", % "Click", 1    ; single click = open the Menu
     Menu, % "Tray", % "NoMainWindow"
+    Menu, % "Tray", % "Tip", % ScriptDescription    
 }
 
 ValidateTrayIcon(_paramName, ByRef icon) {

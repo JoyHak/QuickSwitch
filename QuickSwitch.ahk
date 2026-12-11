@@ -1,11 +1,12 @@
 ScriptName    := "QuickSwitch"
 ;@Ahk2Exe-SetProductName %A_PriorLine~.*"(.*)"~$1%
-ScriptVersion := "1.9.22"
+ScriptVersion := "1.9.23"
 ;@Ahk2Exe-SetVersion %A_PriorLine~.*"(.*)"~$1%
 ;@Ahk2Exe-Set IsPreRelease, 1
 ScriptRepo    := "https://github.com/JoyHak/QuickSwitch"
 IssueTracker  := "https://github.com/JoyHak/QuickSwitch/issues/new?template=bug-report.yaml"
-;@Ahk2Exe-SetDescription %A_PriorLine~.*"(.*)"~$1%
+ScriptDescription := "Quickly Switch to the folder from any file manager v" ScriptVersion
+;@Ahk2Exe-SetDescription %A_PriorLine~.*"(.*)v" ScriptVersion~$1%
 ;@Ahk2Exe-SetMainIcon Icons\QuickSwitch.ico
 ;@Ahk2Exe-SetCopyright Rafaello
 ;@Ahk2Exe-SetCompanyName ToYu studio

@@ -249,14 +249,15 @@ ShowSettings() {
 
     GuiControlGet, Bottom, % "pos", % "ResetButton"
     local _pos := CalculateGuiPosition(CenterX, BottomY)
-
+    local _title := "Settings v" ScriptVersion
+    
 ;@Ahk2Exe-IgnoreBegin
-    InitMouseMode("Restart", RestartMousePlaceholder != "")
-
     ; This option should override any enforced coordinates
     if SaveUiPosition && UiPosX && UiPosY
         _pos := "x" UiPosX " y" UiPosY
+    
+    InitMouseMode("Restart", RestartMousePlaceholder != "")
 ;@Ahk2Exe-IgnoreEnd
     
-    Gui, Show, % "AutoSize " _pos, Settings    
+    Gui, Show, % "AutoSize " _pos, % _title
 }
