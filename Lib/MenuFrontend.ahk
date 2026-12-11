@@ -123,11 +123,13 @@ AddMenuHelpers() {
 
 ;─────────────────────────────────────────────────────────────────────────────
 ;
-AddMenuPaths(ByRef paths, _function) {
+AddMenuPaths(ByRef paths, _offset := 0) {
 ;─────────────────────────────────────────────────────────────────────────────
     ; Array must be array of arrays: [path, icon, iconNumber?, title?]
     ; If the "title" of menu item is specified, it will be used instead of short path.
     global ShortPath, PathNumbers
+    
+    _callback := Func("SelectPath").Bind(paths, _offset)
 
     for _index, _options in paths {
         _title := "&"
@@ -141,11 +143,13 @@ AddMenuPaths(ByRef paths, _function) {
         else
             _title .= _options[1]
 
-        Menu, % "ContextMenu", % "Insert",, % _title, % _function
+        Menu, % "ContextMenu", % "Insert",, % _title, % _callback
+        
+        _pos := (_index + _offset) . "&"
         if _options.hasKey(3)
-            AddMenuIcon(_index "&", _options[2], _options[3] + 0)
+            AddMenuIcon(_pos, _options[2], _options[3] + 0)
         else
-            AddMenuIcon(_index "&", _options[2])
+            AddMenuIcon(_pos, _options[2])
     }
 }
 
@@ -186,7 +190,7 @@ CreateMenu() {
             MenuStack := GetUniqPaths(MenuStack)
 
         MenuStack.RemoveAt(PathLimit + 1, MenuStack.Length())
-        AddMenuPaths(MenuStack, Func("SelectPath").Bind(MenuStack, _offset))
+        AddMenuPaths(MenuStack, _offset)
 
         if !IsDialogClosed
             AddMenuOptions()
