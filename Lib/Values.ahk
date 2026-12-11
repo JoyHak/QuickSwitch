@@ -223,6 +223,7 @@ WriteValues() {
     . (SaveLastTab ? ("LastTabSettings=" LastTabSettings "`n") : "")
 ;@Ahk2Exe-IgnoreEnd
 
+    try WriteValue("KeepLargeErrorsLog", KeepLargeErrorsLog, "App")
 
     try {
         IniWrite, % _values, % INI, % "Global"
