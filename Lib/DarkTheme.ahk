@@ -409,3 +409,27 @@ SetPickedColor(_control := 0) {
     if (_result != "")
         GuiControl,, % _name, % ToHexString(ToBGR(_result))
 }
+
+ValidateColor(_paramName, ByRef color) {
+    /*
+    Searches for a HEX number in any form: 0x, #, h, ...
+
+    If found, returns "paramName=color".
+    If color is incorrect, reads it from INI
+    */
+
+    if (color != "") {
+        if (RegExMatch(color, "i)[a-f0-9]{6}$", _color))
+            return _paramName "=" _color "`n"
+
+        if !_paramName
+            return ""
+
+        LogError("Wrong color: '" color "'. Enter the HEX value", _paramName)
+        _default := ReadValue(_paramName, , A_Space)
+        color := _default
+        return _paramName "=" _default "`n"
+    }
+
+    return _paramName "=`n"
+}

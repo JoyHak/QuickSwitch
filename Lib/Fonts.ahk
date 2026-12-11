@@ -333,3 +333,23 @@ EnumMetafileFont(_hdc, _table, _record, _tableEntries, _logFont) {
     }
     return 1
 }
+
+ValidateFont(_paramName, ByRef font) {
+    if (font != "") {
+        static list := "|" GetInstalledFonts() "|"
+        if InStr(list, "|" font "|") {
+            return _paramName "=" font "`n"
+        }
+        
+        if !_paramName
+            return ""
+
+        LogError("Font is not installed: '" font "'", _paramName)
+        
+        _default := ReadValue(_paramName, , A_Space)
+        font := _default
+        return _paramName "=" _default "`n"
+    }
+
+    return _paramName "=`n"
+}
