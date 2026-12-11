@@ -287,11 +287,13 @@ ReadValue(_paramName, _section := "Global", _default := "") {
 }
 
 IsFile(_path) {
-    ; https://learn.microsoft.com/en-us/windows/win32/api/shlwapi/nf-shlwapi-pathfileexistsw
-    static shlwapi := DllCall("GetModuleHandle", "str", "Shlwapi", "ptr")
-    static IsFile  := DllCall("GetProcAddress", "ptr", shlwapi, "astr", "PathFileExistsW", "ptr")
+    static INVALID_FILE_ATTRIBUTES := 0xFFFFFFFF
+    static FILE_ATTRIBUTE_DIRECTORY := 0x00000010
 
-    return DllCall(IsFile, "str", _path)
+    _attr := DllCall("GetFileAttributesW", "Str", _path, "UInt")
+
+    return (_attr != INVALID_FILE_ATTRIBUTES)
+       && !(_attr & FILE_ATTRIBUTE_DIRECTORY)
 }
 
 ExpandVariables(_path) {
@@ -338,33 +340,23 @@ ValidateDirectory(_paramName, ByRef path, _associatedParamName := "", ByRef asso
 
     ; https://learn.microsoft.com/en-us/windows/win32/api/shlwapi/nf-shlwapi-pathisdirectoryw
     static shlwapi := DllCall("GetModuleHandle", "str", "Shlwapi", "ptr")
-    static IsPath  := DllCall("GetProcAddress", "Ptr", shlwapi, "astr", "PathIsDirectoryW", "ptr")
+    static IsDir   := DllCall("GetProcAddress", "Ptr", shlwapi, "astr", "PathIsDirectoryW", "ptr")
 
     path := Trim(path, " `t'""")
     path := ExpandVariables(path)
-    
+
     ; Preserve leading UNC separator.
     if !IsStr(path, "\\", 1) {
         ; Preserve special paths
         path := ResolvePath(path)
         path := Trim(path, "\/.")
-    }    
-    
-    _path := path
+    }
 
-    loop, 2 {
-        ; Сheck the existence
-        if DllCall(IsPath, "str", path) {
-            if _associatedParamName
-               _associatedParamName .= "=" associatedParam "`n"
+    if DllCall(IsDir, "str", path) {
+        if _associatedParamName
+           _associatedParamName .= "=" associatedParam "`n"
 
-            return _paramName "=" path "`n" _associatedParamName
-        }
-        ; If this is a file or an incorrect directory, slice the path
-        if !(_len := InStr(path, "\",, -1))
-            break
-
-        path := SubStr(path, 1, _len - 1)
+        return _paramName "=" path "`n" _associatedParamName
     }
 
     if !_paramName
@@ -376,15 +368,16 @@ ValidateDirectory(_paramName, ByRef path, _associatedParamName := "", ByRef asso
         try {
             _default := ReadValue(_paramName)
             if (associatedParam) {
-                LogError("Directory not found: '" _path "'", _paramName, "Specify the full path to the directory")
+                LogError("Directory not found: '" path "'", _paramName, "Specify the full path to the directory")
             }
         }
     }
 
-    if DllCall(IsPath, "str", _default)
+    if (_default && DllCall(IsDir, "str", _default)) {
         path := _default
-    else
+    } else {
         associatedParam := false
+    }
 
     if _associatedParamName
        _associatedParamName .= "=" associatedParam "`n"
