@@ -43,6 +43,11 @@ SendExplorerPath(ByRef winId, _path) {
             break
         }
     } catch _ex {
+        if InStr(_ex.Message, "0x800704C7") {
+            ; Canceled by user
+            return
+        }
+        
         LogException(_ex)
     } finally {
         if _shellApp
