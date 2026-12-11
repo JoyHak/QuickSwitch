@@ -205,6 +205,7 @@ ShowSettings() {
     Gui, Add, CheckBox,y+%MarginH%                          vShowOpenDialog       checked%ShowOpenDialog%,          Open "Op&en" dialog before Menu
     Gui, Add, CheckBox,                                     vShowSaveAsDialog     checked%ShowSaveAsDialog%,        Open "&Save As" dialog before Menu
 ;@Ahk2Exe-IgnoreEnd
+    Gui, Add, CheckBox,                                     vKeepLargeErrorsLog   checked%KeepLargeErrorsLog%,      Keep errors log even if it is large
 
     Gui, Tab, 5 ;────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
