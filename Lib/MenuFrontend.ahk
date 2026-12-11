@@ -24,6 +24,9 @@ LoadIcon(_icon, _iconNumber := 1, _options := "") {
         _options := "w" IconsSize * 2 " h" IconsSize * 2 " Icon" _iconNumber
 
     _id := LoadPicture(_file, _options, _type)
+    if !_id
+        throw Exception("Icon not found", "LoadPicture", _icon)
+        
     _type := (_type = 1) ? "HICON" : "HBITMAP"
 
     return _type ":*" _id
@@ -81,13 +84,13 @@ AddMenuIcon(_title, _icon, _iconNumber := 1, _isToggle := false) {
         ShowIcons := false
 
         _what  := "icon"
-        _extra := "`n" _ex.Message " (" _icon ") [" _title "]"
+        _extra := "`n" _ex.Message " [" _title "]"
 
-        _msg := "Wrong icon path: '" _ex.Extra "'. "
+        _msg := "Icon not found: '" _ex.Extra "'. "
         if !FileExist(IconsDir)
-            _msg .= "Make sure the icon directory exists."
+            _msg .= "Make sure the specified icon location exists."
         else if !FileExist(_icon)
-            _msg .= "Make sure the icon file exists."
+            _msg .= "Make sure the icon exists."
 
         return LogError(_msg, _what, _extra)
     }
