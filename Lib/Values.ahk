@@ -287,53 +287,6 @@ ReadValue(_paramName, _section := "Global", _default := "") {
 
 ;─────────────────────────────────────────────────────────────────────────────
 ;
-ValidateColor(_paramName, ByRef color) {
-;─────────────────────────────────────────────────────────────────────────────
-    /*
-    Searches for a HEX number in any form: 0x, #, h, ...
-
-    If found, returns "paramName=color".
-    If color is incorrect, reads it from INI
-    */
-
-    if (color != "") {
-        if (RegExMatch(color, "i)[a-f0-9]{6}$", _color))
-            return _paramName "=" _color "`n"
-
-        if !_paramName
-            return ""
-
-        LogError("Wrong color: '" color "'. Enter the HEX value", _paramName)
-        _default := ReadValue(_paramName, , A_Space)
-        color := _default
-        return _paramName "=" _default "`n"
-    }
-
-    return _paramName "=`n"
-}
-
-ValidateFont(_paramName, ByRef font) {
-    if (font != "") {
-        static list := "|" GetInstalledFonts() "|"
-        if InStr(list, "|" font "|") {
-            return _paramName "=" font "`n"
-        }
-        
-        if !_paramName
-            return ""
-
-        LogError("Font is not installed: '" font "'", _paramName)
-        
-        _default := ReadValue(_paramName, , A_Space)
-        font := _default
-        return _paramName "=" _default "`n"
-    }
-
-    return _paramName "=`n"
-}
-
-;─────────────────────────────────────────────────────────────────────────────
-;
 ValidateKey(_paramName, _sequence, _prefix := "", _state := "On", _function := "") {
 ;─────────────────────────────────────────────────────────────────────────────
     /*
