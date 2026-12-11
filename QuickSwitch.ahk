@@ -39,6 +39,7 @@ ClipboardPaths := []
 
 #Include <Log>
 #Include <String>
+#Include <Path>
 #Include <Tray>
 #Include <Values>
 
