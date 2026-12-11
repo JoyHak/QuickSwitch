@@ -80,7 +80,7 @@ LogException(_ex, _offset := 1, _silent := false) {
     try {
         FileAppend, % _text, % ErrorsLog
     } catch {
-        MsgBox, 16, % _title, % _text
+        MsgBox, % (16 + 262144), % _title, % _text
         _silent := true
     }
 
@@ -101,7 +101,7 @@ LogInfo(_msg, _silent := false) {
     try {
         FileAppend, % _text, % ErrorsLog
     } catch {
-        MsgBox, 64, % _title, % _text
+        MsgBox, % (64 + 262144), % _title, % _text
         _silent := true
     }
 
@@ -158,31 +158,35 @@ LogVersion(_enforce := false) {
     }
 }
 
-ClearLog(_maxSize := 7000) {
-    global ErrorsLog
+KeepLargeErrorsLog := ReadValue("KeepLargeErrorsLog", "App", false)
 
-    try {
-        FileGetSize, _size, % ErrorsLog, B
-        if (_size < _maxSize)
+ClearLog(_maxSizeKb := 7, _enforce := false) {
+    global ErrorsLog, KeepLargeErrorsLog
+    
+    _size := 0
+    if !_enforce {
+        try FileGetSize, _size, % ErrorsLog, K
+        if (_size < _maxSizeKb)
             return ""
-
-        _date := ""
-        try {
-            FileGetTime, _date, % ErrorsLog, M
-            FormatTime, _date, % _date, % "dd.MM HH:mm:ss"
-        }
-
-        FileRecycle, % ErrorsLog
-        Sleep, 500
-        return Format("The previous log has been deleted "
-                    . "({} KB, last modified {}). See Recycle Bin"
-                    , _size, _date)
-
-    } catch _ex {
-        return LogError("Unable to clean the log"
-                      , "Log cleanup"
-                      , _ex.what " " _ex.message " " _ex.extra)
+            
+        if KeepLargeErrorsLog
+            return ""
     }
+
+    _date := ""
+    try {
+        FileGetTime, _date, % ErrorsLog, M
+        FormatTime, _date, % _date, % "dd.MM HH:mm:ss"
+    }
+
+    try FileRecycle, % ErrorsLog ".bak"
+    try FileMove, % ErrorsLog, % ErrorsLog ".bak", 1
+    catch
+        return ""
+
+    return Format("The previous log has been renamed to .bak "
+                . "({} KB, last modified {})"
+                , _size, _date)
 }
 
 InitLog() {
@@ -204,11 +208,8 @@ InitLog() {
 
         if _logClearedMsg
             LogInfo(_logClearedMsg, "NoTrayTip")
-
     } catch _ex {
-        LogError("Unable to initialize the log"
-               , "Log init"
-               , _ex.what " " _ex.message " " _ex.extra)
+        MsgWarn("Unable to initialize the log!`n`n" _ex.what " " _ex.message " " _ex.extra)
     }
 }
 
