@@ -74,24 +74,40 @@ LogException(_ex, _offset := 1, _silent := false) {
     _msg  := _ex.message
 
     FormatTime, _date,, % "dd.MM HH:mm:ss"
-    try FileAppend, % _date "    [" _stack _what "]    " _msg "    " _ex.extra "`n", % ErrorsLog
+    _text  := _date "    [" _stack _what "]    " _msg "    " _ex.extra "`n"
+    _title := ScriptName ": " _what " error"
+
+    try {
+        FileAppend, % _text, % ErrorsLog
+    } catch {
+        MsgBox, 16, % _title, % _text
+        _silent := true
+    }
 
     if !_silent
-        TrayTip, % ScriptName ": " _what " error", % _msg,, 0x2
+        TrayTip, % _title, % _msg,, 0x2
 
     ++ErrorsCount
     return ""
 }
 
-LogInfo(_text, _silent := false) {
+LogInfo(_msg, _silent := false) {
     global ErrorsLog, ScriptName
 
     FormatTime, _date,, % "dd.MM HH:mm:ss"
-    try FileAppend, % _date "    " _text "`n", % ErrorsLog
+    _text  := _date "    " _msg "`n"
+    _title := ScriptName " log"
+
+    try {
+        FileAppend, % _text, % ErrorsLog
+    } catch {
+        MsgBox, 64, % _title, % _text
+        _silent := true
+    }
 
     if !_silent {
-        ; ToolTip % _text
-        TrayTip, % ScriptName " log", % _text
+        ; ToolTip % _msg
+        TrayTip, % _title, % _text
     }
 
     return ""
