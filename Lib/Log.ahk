@@ -47,8 +47,11 @@ LogError(_message := "Unknown error", _what := "LogError", _extra := "", _silent
 }
 
 LogDebug(_text := ">") {
-    ; ToolTip % _text
+    global ErrorsCount
+    ErrorsCount--
+
     _text := "[DEBUG] " _text
+    ; ToolTip % _text
     return LogException(Exception(_text), 2, true)
 }
 
@@ -72,6 +75,14 @@ LogException(_ex, _offset := 1, _silent := false) {
     ; Log
     _what := _ex.what
     _msg  := _ex.message
+    
+    if !_what {
+        _what  := "??"
+        _stack := Trim(_stack, " >")
+    } else if InStr(_what, "Log", true) {
+        _what  := ""
+        _stack := Trim(_stack, " >")
+    }
 
     FormatTime, _date,, % "dd.MM HH:mm:ss"
     _text  := _date "    [" _stack _what "]    " _msg "    " _ex.extra "`n"
@@ -87,7 +98,7 @@ LogException(_ex, _offset := 1, _silent := false) {
     if !_silent
         TrayTip, % _title, % _msg,, 0x2
 
-    ++ErrorsCount
+    ErrorsCount++
     return ""
 }
 
