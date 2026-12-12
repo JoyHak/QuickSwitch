@@ -1,34 +1,29 @@
+[CmdletBinding()]
 param(
-    [string]$scriptPath     = "$PSScriptRoot\..\QuickSwitch.ahk",
-    [string]$outDir         = "$PSScriptRoot\..\Releases",
-    [string]$scriptVersion  = "",
-    [string]$autoHotkeyDir  = "C:\Program Files\AutoHotkey",
-    [string]$compiler       = "$autoHotkeyDir\Compiler\Ahk2Exe.exe"
+    [string]$testsDir       = "$PSScriptRoot\..\Tests",
+    [string]$compiler       = "$autoHotkeyDir\Compiler\Ahk2Exe.exe",
+    [switch]$buildTests     = $false
 )
 
 $ErrorActionPreference = 'Stop'
 
-$scriptName =  "QuickSwitch"
-$outExe     =  "$outDir\$scriptName.exe"
-Set-Location $outDir
-
-$compileParams = @(
-    '/in',     $scriptPath,
-    '/out',    $outExe, 
-    '/base',   "$autoHotkeyDir\AutoHotkeyU64.exe"
-    '/silent', 'verbose'
-)
-
-&$compiler @compileParams | Out-String
-
-if (!$scriptVersion) {
-    $ver = (Get-Item $outExe).VersionInfo.FileVersion
-    $scriptVersion = $ver.Trim('.0')
+if ($buildTests) {
+    $tests = Get-ChildItem $testsDir -filter *.ahk | Select -Expand FullName
+    if (!$tests.Length) {
+        Write-Error "sources not found in `"$testsDir`"" -CategoryActivity 'Build tests' -category 'InvalidData'
+    }
+    
+    ForEach($path in $tests) {
+        Write-Host "Build `"$path`"" -f DarkGray
+        &$compiler /in $path /silent | Out-Null
+    }
 }
 
-$newName = "{0}-{1}" -f $scriptName, $scriptVersion
-if (!(Test-Path -Literal $newName)) {
-    New-Item -ItemType Directory -Path $newName
+$tests = Get-ChildItem $testsDir -filter *.exe | Select -Expand FullName
+if (!$tests.Length) {
+    Write-Error "builds not found in `"$testsDir`"" -CategoryActivity 'Run tests' -category 'InvalidData'
 }
 
-Move-Item $outExe "$outDir\$newName" -force
+ForEach($path in $tests) {
+    & $path | Out-String
+}
