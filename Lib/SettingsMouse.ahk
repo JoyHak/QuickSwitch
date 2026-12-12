@@ -33,7 +33,7 @@ InitMouseMode(_type := "Main", _toggle := false) {
 
     if _toggle {
         ; Pre-select key in the ListBox
-        GuiControl, % "ChooseString", % _type "MouseListBox", % %_type%MousePlaceholder
+        try GuiControl, % "ChooseString", % _type "MouseListBox", % %_type%MousePlaceholder
     }
 
     GuiControl, % "Show" _toggle, % _type "MousePlaceholder"
