@@ -949,10 +949,10 @@ RunTest(_name, _test) {
     TestCount++
     try {
         _test.Call()
-        Print(Cyan("PASS " _name))
+        Print(Cyan("pass " _name))
     } catch _ex {
         TestFailures++
-        _msg := Trim("FAIL " _name " - " _ex.Message, "`n`t- ")
+        _msg := Trim("fail " _name " - " _ex.Message, "`n`t- ")
 
         if !(_ex.What ~= "^(Assert|Test)") {
             _extra := Trim(_ex.What " " _ex.Extra, "`n`t- ")

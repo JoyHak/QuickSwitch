@@ -1,10 +1,14 @@
+[CmdletBinding()]
 param(
     [string]$scriptPath     = "$PSScriptRoot\..\QuickSwitch.ahk",
     [string]$outDir         = "$PSScriptRoot\..\Releases",
+    [string]$testsDir       = "$PSScriptRoot\..\Tests",
     [string]$scriptVersion  = "",
     [string]$sevenZip       = "C:\Program Files\7-Zip\7z.exe",
     [string]$autoHotkeyDir  = "C:\Program Files\AutoHotkey",
-    [string]$compiler       = "$autoHotkeyDir\Compiler\Ahk2Exe.exe"
+    [string]$compiler       = "$autoHotkeyDir\Compiler\Ahk2Exe.exe", 
+    [switch]$test           = $true,
+    [switch]$buildTests     = $false
 )
 
 $ErrorActionPreference = 'Stop'
@@ -34,19 +38,16 @@ if (!(Test-Path -Literal $outDir)) {
 }
 Set-Location $outDir
 
-# Archive for each platform
+# --- Run tests to validate builds ---
 
-function Out {
-    [cmdletbinding()]
-    param (
-        [Parameter(Position=0, ValueFromPipeline)]
-        [string]$msg
-    )
-    
-    if (-not ([string]::IsNullOrEmpty($msg))) {
-        $msg.Trim("`r","`n") | Out-String
-    }
+if ($test) {
+    & "$PSScriptRoot\Test.ps1" `
+        $testsDir `
+        $compiler `
+        -BuildTests:$buildTests
 }
+
+# --- Release for each platform ---
 
 $archives = [System.Collections.Generic.List[string]]@()
 
@@ -54,7 +55,7 @@ ForEach($bitness in @('64', '32')) {
     $interpreterPath = "{0}\AutoHotkeyU{1}.exe" -f `
         $autoHotkeyDir, $bitness
 
-    &$compiler @compileParams /base $interpreterPath | Out-String
+    & $compiler @compileParams /base $interpreterPath | Out-String
 
     if (!$scriptVersion) {
         $ver = (Get-Item $outExe).VersionInfo.FileVersion
@@ -64,23 +65,24 @@ ForEach($bitness in @('64', '32')) {
     $archivePath = "{0}-{1}-x{2}.zip" -f `
         $scriptBase, $scriptVersion, $bitness
 
-    &$sevenZip `
+    & $sevenZip `
         @zipParams `
         $archivePath `
         "$outExe" `
         "$scriptDir\README.md" `
         "$scriptDir\Icons" `
         "$scriptDir\Favorites" |
-        Out
+        Out-String
     
     $archives.Add($archivePath)
 }
 
-# Archive source code
+# --- Archive source code ---
+
 $archivePath = "{0}-{1}.zip" -f `
     $scriptBase, $scriptVersion
 
-&$sevenZip `
+& $sevenZip `
     @zipParams `
     $archivePath `
     "$scriptPath" `
@@ -88,15 +90,15 @@ $archivePath = "{0}-{1}.zip" -f `
     "$scriptDir\Icons" `
     "$scriptDir\Favorites" `
     "$scriptDir\Lib" |
-    Out
+    Out-String
 
 $archives.Add($archivePath)
 
-# Output hashes
+# --- Output hashes ---
+
 ForEach($path in $archives) {
     Write-Host $path (Get-FileHash $path -Algorithm SHA256).hash
 }
-
 
 $artifact = Split-Path $archivePath -leafBase
 "artifact=$artifact" >> $env:GITHUB_ENV
