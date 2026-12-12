@@ -63,7 +63,7 @@ ShowSettings() {
     Gui, Add, UpDown,       Range1-99                       vAutoSwitchIndex      Section,                          %AutoSwitchIndex%
     Gui, Add, Text,         ys+4                            vCenteredText         Section,                          path from
     Gui, Add, DropDownList, ys-3  w%MarginW%                vAutoSwitchTarget,                                      PinnedPaths|FavoritePaths|ManagersPaths|ClipboardPaths|MenuStack
-    GuiControl, % "ChooseString", % "AutoSwitchTarget",   % AutoSwitchTarget
+    try GuiControl, % "ChooseString", % "AutoSwitchTarget", % AutoSwitchTarget
 
     GuiControlGet, Center, pos, CenteredText
     Gui, Add, CheckBox,     y+%MarginH% x%MarginX%          vAutoSwitch           checked%AutoSwitch%,              &Always Auto Switch
@@ -108,8 +108,8 @@ ShowSettings() {
     Gui, Add, Edit,     x+m yp    %updown%
     Gui, Add, UpDown,       Range0-99                       vMainFontSize,                                          %MainFontSize%
     
-    GuiControl, % "ChooseString", % "MainFont", % MainFont
-    GuiControl, % "ChooseString", % "MenuFont", % MenuFont
+    try GuiControl, % "ChooseString", % "MainFont", % MainFont
+    try GuiControl, % "ChooseString", % "MenuFont", % MenuFont
     
     Gui, Add, Edit,      xs y+4   %short%                   vIconsDir             Section,                          %IconsDir%
     Gui, Add, Edit,         ys    %updown%                  vIconsSizePlaceholder
