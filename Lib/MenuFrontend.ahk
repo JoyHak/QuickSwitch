@@ -149,12 +149,16 @@ AddMenuPaths(ByRef paths, _function) {
     }
 }
 
+DeleteMenu() {
+    try Menu, % "ContextMenu", % "Delete"
+}
+
 ;─────────────────────────────────────────────────────────────────────────────
 ;
 CreateMenu() {
 ;─────────────────────────────────────────────────────────────────────────────
     global
-    try Menu, % "ContextMenu", % "Delete"  ; Delete previous menu
+    DeleteMenu()
 
     MenuStack := []
 
