@@ -64,15 +64,17 @@ IsCheckbox(_control) {
 SetWindowTheme(_winId, _theme := "DarkMode_DarkTheme", _enforce := false) {
     global IsThemesAvailable
     
-    static uxTheme := DllCall("GetModuleHandle", "str", "uxTheme", "ptr")
+    static uxTheme := DllCall("LoadLibrary", "str", "uxtheme.dll", "ptr")
 	static SetWindowTheme := DllCall("GetProcAddress", "ptr", uxTheme, "astr", "SetWindowTheme", "ptr")
     static WM_THEMECHANGED := 0x031A
     
+    if !SetWindowTheme
+        return
+    
     SetImmersiveDarkMode(_winId)
 
-    if (IsThemesAvailable && !_enforce) {
+    if (IsThemesAvailable && !_enforce)
         _theme := "DarkMode_DarkTheme"
-    }
     
     DllCall(SetWindowTheme, "ptr", _winId, "str", _theme, "ptr", 0)
     SendMessageW(_winId, WM_THEMECHANGED)
@@ -89,6 +91,8 @@ GetImmersiveDarkMode() {
 }
 
 SetImmersiveDarkMode(_winId, _state := true) {
+    static uxTheme := DllCall("LoadLibrary", "str", "uxtheme.dll", "ptr")
+    static dwmApi := DllCall("LoadLibrary", "str", "dwmapi.dll", "ptr")
     static AllowDarkModeForWindow := 0
     static DwmSetWindowAttribute  := 0
 
@@ -97,14 +101,16 @@ SetImmersiveDarkMode(_winId, _state := true) {
         return
         
     if !AllowDarkModeForWindow {        
-        AllowDarkModeForWindow := DllCall("GetProcAddress", "ptr", DllCall("GetModuleHandle", "str", "uxTheme", "ptr"), "ptr", 133, "ptr")
+        AllowDarkModeForWindow := DllCall("GetProcAddress", "ptr", uxTheme, "ptr", 133, "ptr")
     }
     if !DwmSetWindowAttribute {
-        DwmSetWindowAttribute  := DllCall("GetProcAddress", "ptr", DllCall("GetModuleHandle", "str", "dwmapi", "ptr"), "astr", "DwmSetWindowAttribute", "ptr")
+        DwmSetWindowAttribute  := DllCall("GetProcAddress", "ptr", dwmApi, "astr", "DwmSetWindowAttribute", "ptr")
     }
     
-    DllCall(AllowDarkModeForWindow, "Ptr", _winId, "UInt", _state)
-    DllCall(DwmSetWindowAttribute,  "Ptr", _winId, "Int", mode, "Int*", _state, "Int", 4)
+    if AllowDarkModeForWindow
+        DllCall(AllowDarkModeForWindow, "Ptr", _winId, "UInt", _state)
+    if DwmSetWindowAttribute
+        DllCall(DwmSetWindowAttribute,  "Ptr", _winId, "Int", mode, "Int*", _state, "Int", 4)
 }
 
 SetSettingsInputColors(_control := 0) {
@@ -362,12 +368,14 @@ SetMenuDarkTheme() {
         return
     }
 
-    static uxTheme := DllCall("GetModuleHandle", "str", "uxTheme", "ptr")
+    static uxTheme := DllCall("LoadLibrary", "str", "uxtheme.dll", "ptr")
 	static SetPreferredAppMode := DllCall("GetProcAddress", "ptr", uxTheme, "ptr", 135, "ptr")
 	static FlushThemes := DllCall("GetProcAddress", "ptr", uxTheme, "ptr", 136, "ptr")
 
-	DllCall(SetPreferredAppMode, "int", DarkTheme ? 2 : 0)
-	DllCall(FlushThemes)
+	if SetPreferredAppMode
+        DllCall(SetPreferredAppMode, "int", DarkTheme ? 2 : 0)
+	if FlushThemes
+        DllCall(FlushThemes)
 }
 
 
