@@ -2,7 +2,7 @@
 
 IsPath(_path) {
     ; https://learn.microsoft.com/en-us/windows/win32/api/shlwapi/nf-shlwapi-pathfileexistsw
-    static shlwapi := DllCall("GetModuleHandle", "str", "Shlwapi", "ptr")
+    static shlwapi := DllCall("LoadLibrary", "str", "shlwapi.dll", "ptr")
     static IsFile  := DllCall("GetProcAddress", "ptr", shlwapi, "astr", "PathFileExistsW", "ptr")
 
     return DllCall(IsFile, "str", _path)
@@ -141,7 +141,7 @@ ValidateDirectory(_paramName, ByRef path, _associatedParamName := "", ByRef asso
     */
 
     ; https://learn.microsoft.com/en-us/windows/win32/api/shlwapi/nf-shlwapi-pathisdirectoryw
-    static shlwapi := DllCall("GetModuleHandle", "str", "Shlwapi", "ptr")
+    static shlwapi := DllCall("LoadLibrary", "str", "shlwapi.dll", "ptr")
     static IsDir   := DllCall("GetProcAddress", "Ptr", shlwapi, "astr", "PathIsDirectoryW", "ptr")
 
     path := Trim(path, " `t'""")
