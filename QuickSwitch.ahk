@@ -152,7 +152,7 @@ Loop {
         OnClipboardChange("GetClipboardPaths", ShowClipboard)
 
         ; Force menu re-creation on first hotkey press
-        try Menu, % "ContextMenu", % "Delete"
+        DeleteMenu()
 
         if (DialogAction = 1) {
             ; Perform AutoSwitch after preparation
