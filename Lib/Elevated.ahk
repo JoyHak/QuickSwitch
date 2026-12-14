@@ -117,7 +117,7 @@ GetCommandLine(ByRef processId) {
         PtrSize := 8, PtrType := "Int64", pPtr := "Int64P", offsetCMD := 0x70
     }
 
-    Ntdll := DllCall("GetModuleHandle", "str", "Ntdll", "Ptr")
+    Ntdll := DllCall("LoadLibrary", "str", "ntdll.dll", "Ptr")
     failed := ""
     if (A_PtrSize < PtrSize) {    ; script 32, dest proc 64
         if !(QueryInformationProcess := DllCall("GetProcAddress", "Ptr", Ntdll, "AStr", "NtWow64QueryInformationProcess64", "Ptr"))
