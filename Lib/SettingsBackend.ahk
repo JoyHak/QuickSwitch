@@ -33,6 +33,7 @@ SaveSettings() {
     
     WriteValues()
     ReadValues()
+    DeleteMenu()
     
     if ShowFavorites
         GetFavoritePaths(FavoritePaths, FavoritesDir)
