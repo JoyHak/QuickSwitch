@@ -48,6 +48,9 @@ LogElevatedNames(_silent := false) {
        Run this apps as non-admin or run " ScriptName " as admin | with UI access
      )"
     , "admin permission", , _silent)
+    
+    if MsgWarn("Unable to get paths from " _names "`n`nRestart " ScriptName " as admin?")
+        return Restart(, true)
 
     return _names
 }

@@ -108,14 +108,15 @@ InitMenuFont() {
     if !SetMenuFont(MenuFont, MenuFontSize)
         return
 
-    MsgBox % "
+    MsgBox, % (4 + 262144),, % "
     (LTrim Join`s
     The font has been changed. To roll back changes, open the settings,
     make the field empty and set the size to 0.
-    `n`n" ScriptName " will be restarted.
+    `n`nRestart " ScriptName " to display new font?
     )"
-
-    ExitApp
+    
+    IfMsgBox, % "yes"
+        Restart(, A_IsAdmin)
 }
 
 ValidateMenuFont(_name, _size) {

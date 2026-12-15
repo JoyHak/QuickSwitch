@@ -44,20 +44,6 @@ SaveSettings() {
     InitMenuFont()
 }
 
-;@Ahk2Exe-IgnoreBegin
-RestartApp() {
-    global RestartWhere, ShowUiAfterRestart
-
-    if ShowUiAfterRestart
-        SaveSettings()
-
-    if !RestartWhere
-        Reload
-    if WinActive(RestartWhere)
-        Reload
-}
-;@Ahk2Exe-IgnoreEnd
-
 GuiEscape() {
     Gui, Destroy
     InitControlsColorsHandlers(false)
@@ -115,6 +101,44 @@ DeleteSections() {
         NukeSettings()
     }
 }
+
+Restart(_text := "", _asAdmin := false) {
+    if _text {
+        MsgBox, 262144,, % _text
+    }
+    
+    if !_asAdmin {
+        ; https://www.autohotkey.com/boards/viewtopic.php?p=45996#p45996
+        ComObjCreate("Shell.Application")
+            .Windows.FindWindowSW(0, 0, 8, 0, 1)
+            .Document.Application
+            .ShellExecute(Chr(34) A_ScriptFullPath Chr(34))
+            
+        ExitApp
+    }
+    
+    if A_IsCompiled {
+        Run, % "*RunAs " . Chr(34) . A_ScriptFullPath . Chr(34)
+    } else {
+        Run, % "*RunAs " . Chr(34) . A_AhkPath . Chr(34) . " " . Chr(34) . A_ScriptFullPath . Chr(34)
+    }    
+    
+    ExitApp
+}
+
+;@Ahk2Exe-IgnoreBegin
+RestartApp() {
+    global RestartWhere, ShowUiAfterRestart
+
+    if ShowUiAfterRestart
+        SaveSettings()
+
+    if !RestartWhere
+        Reload
+    if WinActive(RestartWhere)
+        Reload
+}
+;@Ahk2Exe-IgnoreEnd
 
 InitAutoStartup() {
     global Last, AutoStartup, ScriptName
