@@ -1,6 +1,6 @@
 ; Contains functions for switching Menu and GUI font family and size (GUI font size affects GUI scaling).
 
-SetMenuFont(_name := "", _size := 0, _weight := 0, _isItalic := -1) {
+SetMenuFont(_name := "", _size := 0) {
     ; Sets font and font attributes for all menus in the system.
     ; Returns true on success
 
@@ -24,7 +24,7 @@ SetMenuFont(_name := "", _size := 0, _weight := 0, _isItalic := -1) {
         , "UInt", 0) {
         return LogError("Unable to retrieve system font"
                       , "menu font"
-                      , GetErrorMessage())
+                      , GetErrorMessage(A_LastError))
     }
     
     ; Get pointer to lfMenuFont
@@ -45,12 +45,6 @@ SetMenuFont(_name := "", _size := 0, _weight := 0, _isItalic := -1) {
         NumPut(_height, _address + 0, "Int")
     }
 
-    if _weight
-        NumPut(_weight, _address + 16, "Int")
-
-    if (_isItalic = 1 || _isItalic = 0)
-        NumPut(_isItalic, &_address + 20, "UChar")
-
     if !DllCall("SystemParametersInfoW"
         , "UInt", SPI_SETNONCLIENTMETRICS
         , "UInt", sizeOfNCM
@@ -58,12 +52,49 @@ SetMenuFont(_name := "", _size := 0, _weight := 0, _isItalic := -1) {
         , "UInt", SPIF_UPDATEINIFILE | SPIF_SENDCHANGE) {
         return LogError("Unable to set system font"
                       , "menu font"
-                      , GetErrorMessage())
+                      , GetErrorMessage(A_LastError))
     }
     
-    ; Allow system time to broadcast WM_SETTINGCHANGE and update UI
+    ; Allow system to broadcast WM_SETTINGCHANGE and update UI
     Sleep 1000
     return true
+}
+
+GetMenuFont(ByRef name, ByRef size) {
+    ; Retrieves the font name and size for system menus.
+    ; Returns true on success.
+
+    static SPI_GETNONCLIENTMETRICS := 0x29
+
+    static sizeOfLFW := 92
+    static sizeOfNCM := 40 + 5 * sizeOfLFW
+
+    ; Get the font
+    VarSetCapacity(_metrics, sizeOfNCM, 0)
+    NumPut(sizeOfNCM, &_metrics, 0, "UInt")  ; cbSize
+
+    if !DllCall("SystemParametersInfoW"
+        , "UInt", SPI_GETNONCLIENTMETRICS
+        , "UInt", sizeOfNCM
+        , "Ptr",  &_metrics
+        , "UInt", 0) {
+        return LogError("Unable to retrieve system font"
+                      , "menu font"
+                      , GetErrorMessage(A_LastError))
+    }
+
+    ; Get pointer to lfMenuFont
+    _offset  := 40 + 2 * sizeOfLFW
+    _address := &_metrics + _offset
+
+    name := StrGet(_address + 28, 32, "UTF-16")
+    _height := NumGet(_address + 0, "Int")
+
+    ; Convert the character height from pixels to points.
+    size := Abs(DllCall("MulDiv"
+        , "Int", _height
+        , "Int", 72
+        , "Int", A_ScreenDPI))
 }
 
 InitMenuFont() {
@@ -81,7 +112,7 @@ InitMenuFont() {
     (LTrim Join`s
     The font has been changed. To roll back changes, open the settings,
     make the field empty and set the size to 0.
-    `n`nRestart the " ScriptName " manually.
+    `n`n" ScriptName " will be restarted.
     )"
 
     ExitApp
@@ -120,15 +151,27 @@ ValidateMenuFont(_name, _size) {
     the font in the " ScriptName " menu will be changed.
     `n`nDo you want to continue?
     )"
-
+    
+    _newName := _name ? _name : ReadValue("SysMenuFont", "App", A_Space)
+    _newSize := _size ? _size : ReadValue("SysMenuFontSize", "App", 0)
+    
     if !MsgWarn(_warningMsg) {
         ; Restore previous values
         Last.MenuFont := _name
         Last.MenuFontSize := _size
-        return "MenuFont=" Last.MenuFont "`nMenuFontSize=" Last.MenuFontSize "`n"
+        return "MenuFont=" _name "`nMenuFontSize=" _size "`n"
     }
 
-    return "MenuFont=" _name "`nMenuFontSize=" _size "`n"
+    return "MenuFont=" _newName "`nMenuFontSize=" _newSize "`n"
+}
+
+WriteMenuFont() {
+    GetMenuFont(_name := "", _size := 0)
+    WriteValue("SysMenuFont", _name, "App")
+    WriteValue("SysMenuFontSize", _size, "App")
+    
+    global MenuFont := _name
+    global MenuFontSize := _size
 }
 
 

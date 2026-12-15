@@ -71,6 +71,7 @@ if IsFile(INI) {
     Last.AutoStartup  := AutoStartup
 } else {
     IsNewUser := true
+    WriteMenuFont()
     Last.AutoStartup  := false
     Last.MenuFont     := MenuFont
     Last.MenuFontSize := MenuFontSize
