@@ -61,6 +61,7 @@ ClipboardPaths := []
 #Include <SettingsFrontend>
 #Include <MenuFrontend>
 
+CloseOtherInstances()
 InitLog()
 SetDefaultValues()
 

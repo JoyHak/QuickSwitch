@@ -162,6 +162,61 @@ InitAutoStartup() {
     }
 }
 
+CloseOtherInstances(_timeoutSec := 3) {
+    global ScriptName
+    
+    try {
+        _DetectHiddenWindows := A_DetectHiddenWindows
+        _TitleMatchMode      := A_TitleMatchMode
+        _TitleMatchModeSpeed := A_TitleMatchModeSpeed
+        
+        DetectHiddenWindows % "On"
+        SetTitleMatchMode   % "Fast"
+        SetTitleMatchMode   % "RegEx"
+        
+        _windows := []
+        WinGet, _winIdList, % "list", % "U)\b" ScriptName "[\w\.\-]*\.(exe|ahk)\b ahk_class AutoHotkey"
+        Loop, % _winIdList {
+            _winId := _winIdList%A_Index%
+            if (_winId != A_ScriptHwnd)
+                _windows.Push(_winId)
+        }
+        
+        if !_windows.Length()
+            return false
+        
+        MsgBox, % (3 + 48 + 262144),, % "
+        (LTrim
+        Close other " ScriptName " instances to avoid conflicts?
+        
+        Cancel = close current instance.
+        )"
+        IfMsgBox, % "no"
+            return false
+        IfMsgBox, % "cancel"
+            ExitApp
+        
+        for _, _winId in _windows {
+            WinClose % "ahk_id " _winId
+            WinWaitClose % "ahk_id " _winId,, % _timeoutSec
+            if !ErrorLevel
+                continue
+                
+            _processId := GetProcessId(_winId)
+            Process, % "close", % _processId
+            ; Process, % "WaitClose", % _processId, % _timeoutSec
+        }
+        return _windows.Length()
+    } catch _ex {
+        MsgError(_ex.What " - " _ex.Message)        
+        return false
+    } finally {
+        DetectHiddenWindows % _DetectHiddenWindows
+        SetTitleMatchMode   % _TitleMatchMode
+        SetTitleMatchMode   % _TitleMatchModeSpeed
+    }
+}
+
 ToggleShowAlways() {
     GuiControlGet, _showAlways,, % "ShowAlways"
 
