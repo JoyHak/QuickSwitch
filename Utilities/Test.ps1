@@ -2,7 +2,7 @@
 param(
     [string]$testsDir       = "$PSScriptRoot\..\Tests",
     [string]$compiler       = "$autoHotkeyDir\Compiler\Ahk2Exe.exe",
-    [switch]$buildTests     = $false
+    [switch]$buildTests     = $true
 )
 
 $ErrorActionPreference = 'Stop'
