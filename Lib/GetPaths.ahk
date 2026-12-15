@@ -78,25 +78,20 @@ GetClipboardPaths(_dataType) {
         return
 
     try {
-        Loop, parse, _clip, `n
+        Loop, parse, _clip, `n, `r
         {
-            if !(_path := A_LoopField)
+            if !(_path := GetResolvedPath(A_LoopField))
                 continue
-            
-            ; Resolve and normalize
-            if ValidateDirectory("", _path) {
-                ClipboardPaths.push([_path, "Clipboard"])
-                continue
+
+            if IsFile(_path) {
+                ; Get location of the resolved file
+                if !(_len := InStr(_path, "\",, -1))
+                    continue
+
+                _path := SubStr(_path, 1, _len - 1)
             }
 
-            if !IsFile(_path)
-                continue
-            
-            ; Get location of the resolved file
-            if !(_len := InStr(_path, "\",, -1))
-                continue
-
-            _path := SubStr(_path, 1, _len - 1)
+            ; Resolve and normalize
             if ValidateDirectory("", _path)
                 ClipboardPaths.push([_path, "Clipboard"])
         }
@@ -127,11 +122,19 @@ GetFavoritePaths(ByRef paths, ByRef favoritesDir) {
 	{
         try {
             FileGetShortcut, % A_LoopFileFullPath, _path, _workingDir,, _title, _icon, _iconNumber
+            
+            _path := GetResolvedPath(_path)
+            if IsFile(_path) {
+                ; Get location of the resolved file
+                if !(_len := InStr(_path, "\",, -1))
+                    continue
 
-            if (!_path || !ValidateDirectory("", _path))
+                _path := SubStr(_path, 1, _len - 1)
+            }
+
+            if !ValidateDirectory("", _path)
                 _path := _workingDir
-
-            if (!_path || !ValidateDirectory("", _path))
+            if !ValidateDirectory("", _path)
                 continue
 
             if _icon

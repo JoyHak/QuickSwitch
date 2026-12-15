@@ -33,6 +33,21 @@ ExpandVariables(_path) {
     return _path
 }
 
+GetResolvedPath(_path) {
+    if !(_path := Trim(_path, " `t'"""))
+        return ""
+
+    _path := ExpandVariables(_path)
+
+    ; Preserve leading UNC separator.
+    if !IsStr(_path, "\\", 1) {
+        ; Preserve special paths
+        _path := GetFullPath(_path)
+        _path := Trim(_path, "\/.")
+    }
+    return _path
+}
+
 GetFullPath(_path) {
     ; Resolves relative path to full (absolute) path.
     _len := DllCall("GetFullPathNameW", "Str", _path, "UInt", 0, "Ptr", 0, "Ptr", 0, "UInt")
@@ -143,24 +158,13 @@ ValidateDirectory(_paramName, ByRef path, _associatedParamName := "", ByRef asso
     ; https://learn.microsoft.com/en-us/windows/win32/api/shlwapi/nf-shlwapi-pathisdirectoryw
     static shlwapi := DllCall("LoadLibrary", "str", "shlwapi.dll", "ptr")
     static IsDir   := DllCall("GetProcAddress", "Ptr", shlwapi, "astr", "PathIsDirectoryW", "ptr")
-
-    path := Trim(path, " `t'""")
-    if path {
-        path := ExpandVariables(path)
-
-        ; Preserve leading UNC separator.
-        if !IsStr(path, "\\", 1) {
-            ; Preserve special paths
-            path := GetFullPath(path)
-            path := Trim(path, "\/.")
+    
+    path := GetResolvedPath(path)
+    if (path && DllCall(IsDir, "str", path)) {
+        if _associatedParamName {
+           _associatedParamName .= "=" associatedParam "`n"
         }
-
-        if DllCall(IsDir, "str", path) {
-            if _associatedParamName {
-               _associatedParamName .= "=" associatedParam "`n"
-            }
-            return _paramName "=" path "`n" _associatedParamName
-        }
+        return _paramName "=" path "`n" _associatedParamName
     }
 
     if !_paramName
