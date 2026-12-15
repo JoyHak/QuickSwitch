@@ -8,7 +8,7 @@ param(
     [string]$autoHotkeyDir  = "C:\Program Files\AutoHotkey",
     [string]$compiler       = "$autoHotkeyDir\Compiler\Ahk2Exe.exe", 
     [switch]$test           = $true,
-    [switch]$buildTests     = $false
+    [switch]$buildTests     = $true
 )
 
 $ErrorActionPreference = 'Stop'
