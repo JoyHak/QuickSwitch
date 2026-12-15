@@ -122,7 +122,7 @@ Loop {
                 continue
             }
 
-            DialogProcess := GetProcessName(DialogId, true)
+            DialogProcess := GetWinProcess(DialogId, true)
             DialogTitle   := WinGetTitle(DialogId)
             FingerPrint   := DialogProcess "___" DialogTitle
 
