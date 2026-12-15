@@ -7,11 +7,11 @@ All unexpected exceptions should passed to `LogException()` in the `catch {}` bl
 All expected exceptions should be passed to `LogError()` with a short friendly message, brief reason and technical details.
 
 "ErrorsLog" param must be a path to a write-accessible file (with any extension).
- */
+*/
 
 MsgWarn(_text) {
-    ; Yes/No, Warn icon, default is "No", always on top without title bar
-    MsgBox, % (4 + 48 + 256 + 262144),, % _text
+    ; Yes/No, Warn icon, always on top without title bar
+    MsgBox, % (4 + 48 + 262144),, % _text
     IfMsgBox, % "yes"
         return true
 
