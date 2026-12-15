@@ -38,7 +38,7 @@ Terminate(_text := "", _openIssues := true) {
     } else {
         MsgBox, % (16 + 262144),, % _msg
     }
- 
+
     ExitApp
 }
 
@@ -75,7 +75,7 @@ LogException(_ex, _offset := 1, _silent := false) {
     ; Log
     _what := _ex.what
     _msg  := _ex.message
-    
+
     if !_what {
         _what  := "??"
         _stack := Trim(_stack, " >")
@@ -173,13 +173,13 @@ KeepLargeErrorsLog := ReadValue("KeepLargeErrorsLog", "App", false)
 
 ClearLog(_maxSizeKb := 7, _enforce := false) {
     global ErrorsLog, KeepLargeErrorsLog
-    
+
     _size := 0
     if !_enforce {
         try FileGetSize, _size, % ErrorsLog, K
         if (_size < _maxSizeKb)
             return ""
-            
+
         if KeepLargeErrorsLog
             return ""
     }
@@ -226,7 +226,7 @@ InitLog() {
 
 InitWelcomeMessage() {
     ; Displays welcome notification if no errors occured
-    global IsNewUser, ErrorsLog, ErrorsCount, ScriptName
+    global IsNewUser, ErrorsLog, ErrorsCount, ScriptName, FavoritesDir
     static REG_PATH := "HKEY_CURRENT_USER\Software\QuickSwitch"
 
     if !IsNewUser {
@@ -240,6 +240,13 @@ InitWelcomeMessage() {
     try RegRead, _key, % REG_PATH, % "SuppressWelcomeMessage"
     if _key
         return true
+
+    try if FavoritesDir {
+        ; Favorites tutorial
+        FileCreateShortcut, % FavoritesDir, % FavoritesDir "\1_Create links here.lnk",,,            % "1_Create links in `"%FavoritesDir%`"",            % A_WinDir "\System32\shell32.dll",, 123
+        FileCreateShortcut, % A_Temp,       % FavoritesDir "\2_Change their icons.lnk",,,           % "2_Change icons to distinguish them",              % A_WinDir "\System32\shell32.dll",, 128
+        FileCreateShortcut, % A_AppData,    % FavoritesDir "\3_Edit comments (descriptions).lnk",,, % "3_Edit comments (descriptions) to see the names", % A_WinDir "\System32\shell32.dll",, 134
+    }
 
     try {
         TrayTip, % ScriptName " installed successfully", % "
@@ -308,7 +315,7 @@ GetErrorMessage(_code := "") {
 
 GetFileError(_filePath, _errorCode := "", _isWrite := false) {
     ; Collects debug information about the file.
-    
+
     if (_errorCode && _errorCode != 183) {
         _extra := GetErrorMessage(_errorCode) . "`n"
     } else {
@@ -324,7 +331,7 @@ GetFileError(_filePath, _errorCode := "", _isWrite := false) {
         try FileGetAttrib, _attr, % _filePath
         if (_isWrite && InStr(_attr, "R"))
             _extra .= "File is read-only`n"
-        
+
         _file := FileOpen(_filePath, "r")
 
         if !IsObject(_file) {
@@ -334,7 +341,7 @@ GetFileError(_filePath, _errorCode := "", _isWrite := false) {
                            , _file.encoding, _file.length >> 10)
         }
         _file.Close()
-        
+
         if _attr
             _extra .= " attributes: " _attr
     }
