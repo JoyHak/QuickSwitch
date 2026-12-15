@@ -31,6 +31,7 @@ FileEncoding, % "UTF-8"
 INI         := ScriptName ".ini"     ; see Lib\Values.ahk for details about .ini
 ErrorsLog   := "Errors.log"          ; file for error dumps and tracing
 ErrorsCount := 0                     ; track how many errors occurred in a short period of time
+IsLogReady  := false
 
 PinnedPaths    := []
 FavoritePaths  := []
@@ -63,24 +64,24 @@ ClipboardPaths := []
 #Include <MenuFrontend>
 
 CloseOtherInstances()
-InitLog()
 SetDefaultValues()
 
 if IsFile(INI) {
     ReadValues()
-    ReadDialogs()
-    ReadPinnedPaths(PinnedPaths)
     Last.AutoStartup  := AutoStartup
 } else {
-    IsNewUser := true
-    WriteMenuFont()
+    App.IsNewUser := true
+    GetMenuFont(MenuFont, MenuFontSize)
+    
+    Last.MenuFont     := App.SysMenuFont     := MenuFont
+    Last.MenuFontSize := App.SysMenuFontSize := MenuFontSize
     Last.AutoStartup  := false
-    Last.MenuFont     := MenuFont
-    Last.MenuFontSize := MenuFontSize
     WriteValues()
 }
 
+IsLogReady := InitLog()
 InitTrayMenu()
+
 ValidateTrayIcon("MainIcon", MainIcon)
 ValidateKey("PinKey",      PinKey,      "",   "Off",  "Dummy")
 ValidateKey("MainKey",     MainKey,     "",   "Off",  "ShowMenu")
@@ -94,7 +95,7 @@ OnClipboardChange("GetClipboardPaths", ShowClipboard)
 if ShowFavorites
     GetFavoritePaths(FavoritePaths, FavoritesDir)
 
-OnExit("OnExitCleanup")
+OnExit("OnExitWrite")
 
 ;@Ahk2Exe-IgnoreBegin
 ValidateKey("RestartKey",  RestartKey,  "~",  "On",   "RestartApp")

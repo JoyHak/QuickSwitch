@@ -31,8 +31,13 @@ DeleteClipboard     :=  false
 DeleteKeys          :=  false
 NukeSettings        :=  false
 
-; stores previous value of some global variables
-Last := {DialogId: 0, DialogProcess: "", DarkTheme: false}  
+; Stores previous value of some global variables
+Last := {DialogId: 0, DialogProcess: "", DarkTheme: false}
+
+; Internal data
+App  := {VersionStr:  "", IsNewUser: false
+       , PinnedPaths: ""
+       , SysMenuFont: "", SysMenuFontSize: 0}                    
 
 SetDefaultValues() {
     /*
@@ -75,8 +80,8 @@ SetDefaultValues() {
     ShowDriveLetter     :=  false
     ShowFirstSeparator  :=  false
     
-    IsNewUser           :=  false
     SaveUiPosition      :=  false
+    KeepLargeErrorsLog  :=  false
 ;@Ahk2Exe-IgnoreBegin
     ShowAfterRestart    :=  false
     ShowUiAfterRestart  :=  false
@@ -177,7 +182,7 @@ WriteValues() {
     ShortenEnd="              ShortenEnd              "
     ShowDriveLetter="         ShowDriveLetter         "
     ShowFirstSeparator="      ShowFirstSeparator      "
-    IsNewUser="               IsNewUser               "
+    KeepLargeErrorsLog="      KeepLargeErrorsLog      "
     IconsSize="               IconsSize               "
     MainFontSize="            MainFontSize            "
     DirsCount="               DirsCount               "
@@ -223,8 +228,6 @@ WriteValues() {
     . (SaveLastTab ? ("LastTabSettings=" LastTabSettings "`n") : "")
 ;@Ahk2Exe-IgnoreEnd
 
-    try WriteValue("KeepLargeErrorsLog", KeepLargeErrorsLog, "App")
-
     try {
         IniWrite, % _values, % INI, % "Global"
     } catch {
@@ -232,6 +235,126 @@ WriteValues() {
                , "config"
                , GetFileError(INI, A_LastError, true))
     }
+}
+
+ReadValues() {
+    ; Reads values from INI and updates global variables
+    global
+
+    local _line := "", _section := ""
+        , _array, _key, _value, _ex
+
+    try {
+        local _FileEncoding := A_FileEncoding
+        FileEncoding, % "UTF-16"
+
+        Loop, Read, % INI
+        {
+            _line := A_LoopReadLine
+            if IsStr(_line, "[", 1) {
+                _section := Trim(_line, "[] ")
+                continue
+            }
+
+            _array := StrSplit(_line, "=")
+            _key   := _array[1]
+            _value := _array[2]
+
+            switch _section {
+            case "global":
+                ; Settings UI can operate with global variables only
+                ; so we must assign global vars
+                if IsSet(_key)
+                    %_key% := _value
+            case "app":
+                ; Internal data
+                if App.HasKey(_key)
+                    App[_key] := _value
+            case "dialogs":
+                ; Options tied to specific file dialogs
+                FileDialogs[_key] := _value
+            }
+        }
+    } catch _ex {
+        LogException(_ex)
+    } finally {
+        FileEncoding, % _FileEncoding
+    }
+
+    if App.PinnedPaths {
+         loop, parse, % App.PinnedPaths, `|
+         {
+             PinnedPaths.push([A_LoopField, "Pin"])
+         }
+    }
+    App.Delete("PinnedPaths")
+    Last.SendEnter := SendEnter
+}
+
+OnExitWrite() {
+    global INI, FileDialogs, PinnedPaths, App
+
+    if !(_ini := FileOpen(INI, "rw", "UTF-16"))
+        return LogError("Unable to open config"
+                    , , GetFileError(INI, A_LastError, true))
+
+    ; Preserve all variables from Global section
+    _isGlobal := false
+    _data := "[Global]`r`n"
+    while (!_ini.AtEOF) {
+        _line := _ini.ReadLine()
+        if IsStr(_line, "[", 1) {
+            if _isGlobal {
+                ; The beginning of a new section and
+                ; the Global has already been read
+                break
+            }
+            _isGlobal := (_line = "[Global]`r`n")
+        } else if _isGlobal {
+            _data .= _line
+        }
+    }
+
+    ; Overwrite other sections
+    _data .= "[Dialogs]`r`n"
+    for _dialog, _action in FileDialogs {
+        _data .= _dialog "=" _action "`r`n"
+    }
+
+    _data .= "[App]`r`nPinnedPaths="
+    for _index, _arr in GetUniqPaths(PinnedPaths) {
+        if (_index > 1)
+            _data .= "|" . _arr[1]
+        else
+            _data .= _arr[1]
+    }
+
+    for _key, _value in App {
+        _data .= "`r`n" _key "=" _value
+    }
+
+    try {
+        _ini.Pos := 0
+        _ini.Length := 0
+        
+        _ini.Write(_data)
+        _ini.Close()
+    } catch _ex {
+        LogException(_ex)
+    }
+}
+
+ReadValue(_paramName, _section := "Global", _default := "") {
+    global INI
+    IniRead, _value, % INI, % _section, % _paramName, % _default
+    
+    if (_value = "ERROR") {
+        throw Exception("Parameter """ _paramName """ not found in [" _section "]"
+                      , _paramName " read"
+                      , GetFileError(INI, A_LastError))
+    }
+    
+    return _value
 }
 
 WriteValue(_paramName, _value, _section) {
@@ -249,40 +372,6 @@ WriteValue(_paramName, _value, _section) {
                       , "write " _paramName
                       , GetFileError(INI, A_LastError, true))    
     }
-}
-
-;─────────────────────────────────────────────────────────────────────────────
-;
-ReadValues() {
-;─────────────────────────────────────────────────────────────────────────────
-    ; Reads values from INI and updates global variables
-    global
-
-    local _values, _array, _variable, _value
-    IniRead, _values, % INI, % "Global"
-
-    Loop, Parse, _values, `n
-    {
-        _array      := StrSplit(A_LoopField, "=")
-        _variable   := _array[1]
-        _value      := _array[2]
-        %_variable% := _value
-    }
-    
-    Last.SendEnter := SendEnter
-}
-
-ReadValue(_paramName, _section := "Global", _default := "") {
-    global INI
-    IniRead, _value, % INI, % _section, % _paramName, % _default
-    
-    if (_value = "ERROR") {
-        throw Exception("Parameter """ _paramName """ not found in [" _section "]"
-                      , _paramName " read"
-                      , GetFileError(INI, A_LastError))
-    }
-    
-    return _value
 }
 
 ;─────────────────────────────────────────────────────────────────────────────
@@ -368,19 +457,4 @@ ValidateKey(_paramName, _sequence, _prefix := "", _state := "On", _function := "
         _default := ReadValue(_paramName, , A_Space)
         return _paramName "=" _default "`n"
     }
-}
-
-OnExitCleanup() {
-    global
-    local _ex
-
-    try 
-        WritePinnedPaths(PinnedPaths)
-    catch _ex
-        LogException(_ex)
-        
-    try 
-        WriteDialogs()
-    catch _ex
-        LogException(_ex)    
 }

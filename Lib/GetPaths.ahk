@@ -155,30 +155,3 @@ GetFavoritePaths(ByRef paths, ByRef favoritesDir) {
 	}
     return _count
 }
-
-ReadPinnedPaths(ByRef paths) {
-    _paths := ReadValue("PinnedPaths", "App", A_Space)
-    if _paths {
-        loop, parse, _paths, `|
-        {
-            paths.push([A_LoopField, "Pin"])
-        }
-    }
-
-    return paths.length()
-}
-
-WritePinnedPaths(ByRef paths) {
-    _length := paths.length()
-    _paths  := ""
-
-    if _length {
-        for _, _arr in GetUniqPaths(paths)
-            _paths .= "|" . _arr[1]
-
-        _paths := LTrim(_paths, "|")
-    }
-
-    WriteValue("PinnedPaths", _paths, "App")
-    return _length
-}

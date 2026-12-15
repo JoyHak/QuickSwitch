@@ -57,7 +57,7 @@ LogDebug(_text := ">") {
 
 LogException(_ex, _offset := 1, _silent := false) {
     ; Accepts Exception / any custom object with similar attributes
-    global ErrorsLog, ErrorsCount, ScriptName
+    global ErrorsLog, ErrorsCount, ScriptName, IsLogReady
 
     ; Generate call stack
     _stack := ""
@@ -87,10 +87,15 @@ LogException(_ex, _offset := 1, _silent := false) {
     FormatTime, _date,, % "dd.MM HH:mm:ss"
     _text  := _date "    [" _stack _what "]    " _msg "    " _ex.extra "`n"
     _title := ScriptName ": " _what " error"
-
-    try {
-        FileAppend, % _text, % ErrorsLog
-    } catch {
+    
+    _isSaved := false    
+    if IsLogReady {
+        try {
+            FileAppend, % _text, % ErrorsLog
+            _isSaved := true
+        }
+    }    
+    if !_isSaved {
         MsgBox, % (16 + 262144), % _title, % _text
         _silent := true
     }
@@ -103,15 +108,20 @@ LogException(_ex, _offset := 1, _silent := false) {
 }
 
 LogInfo(_msg, _silent := false) {
-    global ErrorsLog, ScriptName
+    global ErrorsLog, ScriptName, IsLogReady
 
     FormatTime, _date,, % "dd.MM HH:mm:ss"
     _text  := _date "    " _msg "`n"
     _title := ScriptName " log"
-
-    try {
-        FileAppend, % _text, % ErrorsLog
-    } catch {
+    
+    _isSaved := false    
+    if IsLogReady {
+        try {
+            FileAppend, % _text, % ErrorsLog
+            _isSaved := true
+        } 
+    }
+    if !_isSaved {
         MsgBox, % (64 + 262144), % _title, % _text
         _silent := true
     }
@@ -124,7 +134,15 @@ LogInfo(_msg, _silent := false) {
     return ""
 }
 
-LogHeader() {
+
+_LogInfo(_msg) {
+    global ErrorsLog
+    
+    FormatTime, _date,, % "dd.MM HH:mm:ss"
+    FileAppend, % _date "    " _msg "`n", % ErrorsLog
+}
+
+_LogHeader() {
     ; Header with information about OS and script
     global ErrorsLog, ScriptRepo, IssueTracker
     NT_VERSION  := "HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion"
@@ -153,25 +171,19 @@ LogHeader() {
     )", % ErrorsLog
 }
 
-LogVersion(_enforce := false) {
-    global INI, ErrorsLog, ScriptVersion
+_LogVersion(_enforce := false) {
+    global ErrorsLog, ScriptVersion, App
 
-    _version := A_ScriptName " x" (A_PtrSize * 8) " v" ScriptVersion
-    _lastVersion := ""
-
-    if IsFile(INI) {
-        _lastVersion := ReadValue("Version", "App", A_Space)
-        try WriteValue("Version", _version, "App")
+    _versionStr := A_ScriptName " x" (A_PtrSize * 8) " v" ScriptVersion
+    if (_enforce 
+    || !App.HasKey("VersionStr") 
+    || _versionStr != App.VersionStr) {
+        FileAppend, % "`n`n" _versionStr "`n`n", % ErrorsLog
     }
-
-    if (_enforce || _lastVersion != _version) {
-        FileAppend, % "`n`n" _version "`n`n", % ErrorsLog
-    }
+    App.VersionStr := _versionStr
 }
 
-KeepLargeErrorsLog := ReadValue("KeepLargeErrorsLog", "App", false)
-
-ClearLog(_maxSizeKb := 7, _enforce := false) {
+_ClearLog(_maxSizeKb := 7, _enforce := false) {
     global ErrorsLog, KeepLargeErrorsLog
 
     _size := 0
@@ -201,35 +213,38 @@ ClearLog(_maxSizeKb := 7, _enforce := false) {
 }
 
 InitLog() {
-    global INI, ErrorsLog
+    global ErrorsLog
 
     try {
         ; Clear the log
         _logClearedMsg := ""
         if IsFile(ErrorsLog)
-            _logClearedMsg := ClearLog()
+            _logClearedMsg := _ClearLog()
 
         ; Create log after cleanup / first launch
         if !IsFile(ErrorsLog) {
-            LogHeader()
-            LogVersion(true)
+            _LogHeader()
+            _LogVersion(true)
         } else {
-            LogVersion(false)
+            _LogVersion(false)
         }
 
         if _logClearedMsg
-            LogInfo(_logClearedMsg, "NoTrayTip")
+            _LogInfo(_logClearedMsg)
+        
+        return true
     } catch _ex {
         MsgWarn("Unable to initialize the log!`n`n" _ex.what " " _ex.message " " _ex.extra)
     }
+    return false
 }
 
 InitWelcomeMessage() {
     ; Displays welcome notification if no errors occured
-    global IsNewUser, ErrorsLog, ErrorsCount, ScriptName, FavoritesDir
+    global App, ErrorsCount, ScriptName, FavoritesDir
     static REG_PATH := "HKEY_CURRENT_USER\Software\QuickSwitch"
 
-    if !IsNewUser {
+    if !App.IsNewUser {
         return true
     }
     if (ErrorsCount >= 1) {
@@ -255,7 +270,7 @@ InitWelcomeMessage() {
         Press Ctrl+Q to open the Menu.
         )", 100
 
-        IsNewUser := false
+        App.IsNewUser := false
         try RegWrite, % "REG_DWORD", % REG_PATH, % "SuppressWelcomeMessage", 1
         return true
     }
