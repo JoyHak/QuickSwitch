@@ -145,20 +145,22 @@ ValidateDirectory(_paramName, ByRef path, _associatedParamName := "", ByRef asso
     static IsDir   := DllCall("GetProcAddress", "Ptr", shlwapi, "astr", "PathIsDirectoryW", "ptr")
 
     path := Trim(path, " `t'""")
-    path := ExpandVariables(path)
+    if path {
+        path := ExpandVariables(path)
 
-    ; Preserve leading UNC separator.
-    if !IsStr(path, "\\", 1) {
-        ; Preserve special paths
-        path := GetFullPath(path)
-        path := Trim(path, "\/.")
-    }
+        ; Preserve leading UNC separator.
+        if !IsStr(path, "\\", 1) {
+            ; Preserve special paths
+            path := GetFullPath(path)
+            path := Trim(path, "\/.")
+        }
 
-    if DllCall(IsDir, "str", path) {
-        if _associatedParamName
-           _associatedParamName .= "=" associatedParam "`n"
-
-        return _paramName "=" path "`n" _associatedParamName
+        if DllCall(IsDir, "str", path) {
+            if _associatedParamName {
+               _associatedParamName .= "=" associatedParam "`n"
+            }
+            return _paramName "=" path "`n" _associatedParamName
+        }
     }
 
     if !_paramName
