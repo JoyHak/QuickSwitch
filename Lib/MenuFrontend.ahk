@@ -50,13 +50,14 @@ CreateIcon(_icon, _iconNumber := 1) {
     
         icons := {}
     }
-
-    if !icons.hasKey(_icon) {
+    
+    _hash := _icon . _iconNumber
+    if !icons.hasKey(_hash) {
         ; Cache handle to the icon
-        icons[_icon] := LoadIcon(_icon, _iconNumber)
+        icons[_hash] := LoadIcon(_icon, _iconNumber)
     }    
     
-    return icons[_icon]
+    return icons[_hash]
 }
 
 AddMenuTitle(_title) {
