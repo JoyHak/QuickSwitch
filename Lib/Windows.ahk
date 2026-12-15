@@ -11,25 +11,24 @@ CloseChildWindows(ByRef processId, ByRef excludeWinId := 0) {
     }
 }
 
-WinMoveBottom(_winId) {
+WinMoveBottom(_frontId, _backId := 1) {
     ; Moves the specified window to the bottom of stack (beneath all other windows)
     ; https://github.com/AutoHotkey/AutoHotkey/blob/a34bc07d357b7299ca229757162cef8a91e37f52/source/lib/win.cpp#L1598
     
     static SWP_NOACTIVATE := 0x0010
     static SWP_NOSIZE  := 0x0001
     static SWP_NOMOVE  := 0x0002
-    static HWND_BOTTOM := 1
     
     if !DllCall("SetWindowPos"
-        , "ptr", _winId
-        , "ptr", HWND_BOTTOM
+        , "ptr", _frontId
+        , "ptr", _backId
         , "int", 0, "int", 0, "int", 0, "int", 0
         , "uint", SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE
         , "int") {
             _error := A_LastError
-            WinGetClass, _class, % "ahk_id " _winId
+            WinGetClass, _class, % "ahk_id " _frontId
             
-            throw Exception(Format("Unable to move {} ({}) to the bottom", _class, _winId)
+            throw Exception(Format("Unable to move {} ({}) to the bottom", _class, _frontId)
             , "SetWindowPos"
             , GetErrorMessage(_error))
     }
