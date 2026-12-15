@@ -43,6 +43,7 @@ ClipboardPaths := []
 #Include <Tray>
 #Include <Values>
 
+#Include <Process>
 #Include <Elevated>
 #Include <Windows>
 
