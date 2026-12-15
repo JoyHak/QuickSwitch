@@ -123,7 +123,7 @@ ValidateMenuFont(_name, _size) {
     ; Returns a pairs "param=value" where `value` is the new font and it's size
     ; if the user agreed to change the font, otherwise the old ones.
     ; See SetMenuFont() and InitMenuFont()
-    global ScriptName, Last
+    global ScriptName, Last, App
     
     if (_name = Last.MenuFont && _size = Last.MenuFontSize) {
         return "MenuFont=" _name "`nMenuFontSize=" _size "`n"
@@ -153,8 +153,8 @@ ValidateMenuFont(_name, _size) {
     `n`nDo you want to continue?
     )"
     
-    _newName := _name ? _name : ReadValue("SysMenuFont", "App", A_Space)
-    _newSize := _size ? _size : ReadValue("SysMenuFontSize", "App", 0)
+    _newName := _name ? _name : App.SysMenuFont
+    _newSize := _size ? _size : App.SysMenuFontSize
     
     if !MsgWarn(_warningMsg) {
         ; Restore previous values
@@ -164,15 +164,6 @@ ValidateMenuFont(_name, _size) {
     }
 
     return "MenuFont=" _newName "`nMenuFontSize=" _newSize "`n"
-}
-
-WriteMenuFont() {
-    GetMenuFont(_name := "", _size := 0)
-    WriteValue("SysMenuFont", _name, "App")
-    WriteValue("SysMenuFontSize", _size, "App")
-    
-    global MenuFont := _name
-    global MenuFontSize := _size
 }
 
 
