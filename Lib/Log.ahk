@@ -27,9 +27,9 @@ MsgError(_text) {
 }
 
 Terminate(_text := "", _openIssues := true) {
-    global ScriptName
+    global App
 
-    _msg := Trim(_text "`n" ScriptName " will be terminated.")
+    _msg := Trim(_text "`n" App.Name " will be terminated.")
     if _openIssues {
         _msg .= "`n`nDo you want to report about it?"
         MsgBox, % (4 + 16 + 262144),, % _msg
@@ -55,9 +55,12 @@ LogDebug(_text := ">") {
     return LogException(Exception(_text), 2, true)
 }
 
+App.Version := ""
+IsLogReady := false
+
 LogException(_ex, _offset := 1, _silent := false) {
     ; Accepts Exception / any custom object with similar attributes
-    global ErrorsLog, ErrorsCount, ScriptName, IsLogReady
+    global ErrorsLog, ErrorsCount, IsLogReady, App
 
     ; Generate call stack
     _stack := ""
@@ -86,7 +89,7 @@ LogException(_ex, _offset := 1, _silent := false) {
 
     FormatTime, _date,, % "dd.MM HH:mm:ss"
     _text  := _date "    [" _stack _what "]    " _msg "    " _ex.extra "`n"
-    _title := ScriptName ": " _what " error"
+    _title := App.Name ": " _what " error"
     
     _isSaved := false    
     if IsLogReady {
@@ -108,11 +111,11 @@ LogException(_ex, _offset := 1, _silent := false) {
 }
 
 LogInfo(_msg, _silent := false) {
-    global ErrorsLog, ScriptName, IsLogReady
+    global ErrorsLog, IsLogReady, App
 
     FormatTime, _date,, % "dd.MM HH:mm:ss"
     _text  := _date "    " _msg "`n"
-    _title := ScriptName " log"
+    _title := App.Name " log"
     
     _isSaved := false    
     if IsLogReady {
@@ -143,8 +146,8 @@ _LogInfo(_msg) {
 }
 
 _LogHeader() {
-    ; Header with information about OS and script
-    global ErrorsLog, ScriptRepo, IssueTracker
+    ; Header with information about OS and application
+    global ErrorsLog, AppSource, AppIssueTracker
     NT_VERSION  := "HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion"
 
     _name    := A_OSType
@@ -165,22 +168,22 @@ _LogHeader() {
 
     FileAppend, % "
     (LTrim
-    Report about error: " IssueTracker "
+    Report about error: " AppIssueTracker "
     AHK " A_AhkVersion "
     " _name " " _version " | " _build " " _bitness " " _lang "
     )", % ErrorsLog
 }
 
 _LogVersion(_enforce := false) {
-    global ErrorsLog, ScriptVersion, App
+    global ErrorsLog, App
 
-    _versionStr := A_ScriptName " x" (A_PtrSize * 8) " v" ScriptVersion
+    _version := A_ScriptName " x" (A_PtrSize * 8) " v" App.Build
     if (_enforce 
-    || !App.HasKey("VersionStr") 
-    || _versionStr != App.VersionStr) {
-        FileAppend, % "`n`n" _versionStr "`n`n", % ErrorsLog
+    || !App.HasKey("Version") 
+    || _version != App.Version) {
+        FileAppend, % "`n`n" _version "`n`n", % ErrorsLog
     }
-    App.VersionStr := _versionStr
+    App.Version := _version
 }
 
 _ClearLog(_maxSizeKb := 7, _enforce := false) {
@@ -241,7 +244,7 @@ InitLog() {
 
 InitWelcomeMessage() {
     ; Displays welcome notification if no errors occured
-    global App, ErrorsCount, ScriptName, FavoritesDir
+    global App, ErrorsCount, FavoritesDir
     static REG_PATH := "HKEY_CURRENT_USER\Software\QuickSwitch"
 
     if !App.IsNewUser {
@@ -264,7 +267,7 @@ InitWelcomeMessage() {
     }
 
     try {
-        TrayTip, % ScriptName " installed successfully", % "
+        TrayTip, % App.Name " installed successfully", % "
         (LTrim Join`s
         Open any file dialog (e.g. open notepad.exe and press Ctrl+Shift+S).`n`n
         Press Ctrl+Q to open the Menu.
@@ -280,7 +283,7 @@ InitWelcomeMessage() {
 ;@Ahk2Exe-IgnoreBegin
 Timer(R := 0) {
     /*
-    Measure script performance
+    Measure code performance
     Start: Timer(1).
     Save:  Timer(0)
     */

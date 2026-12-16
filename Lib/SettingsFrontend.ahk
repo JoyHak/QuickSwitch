@@ -250,7 +250,7 @@ ShowSettings() {
 
     GuiControlGet, Bottom, % "pos", % "ResetButton"
     local _pos := CalculateGuiPosition(CenterX, BottomY)
-    local _title := "Settings v" ScriptVersion
+    local _title := "Settings v" App.Build
     
 ;@Ahk2Exe-IgnoreBegin
     ; This option should override any enforced coordinates

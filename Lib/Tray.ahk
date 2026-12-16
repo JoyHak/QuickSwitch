@@ -1,7 +1,7 @@
 ; These functions are responsible for Tray menu and it's items behavior.
 
 InitTrayMenu() {
-    global MainIcon, ScriptDescription
+    global MainIcon, AppDescription
     Menu, % "Tray", % "NoStandard"
     Menu, % "Tray", % "DeleteAll"
 
@@ -18,7 +18,7 @@ InitTrayMenu() {
     Menu, % "Tray", % "Default", % "&Menu"
     Menu, % "Tray", % "Click", 1    ; single click = open the Menu
     Menu, % "Tray", % "NoMainWindow"
-    Menu, % "Tray", % "Tip", % ScriptDescription    
+    Menu, % "Tray", % "Tip", % AppDescription    
 }
 
 ValidateTrayIcon(_paramName, ByRef icon) {
@@ -63,8 +63,8 @@ AddTrayItem(_title, _function, _icon, _options := "") {
 }
 
 TrayIssueTracker() {
-    global IssueTracker
-    Run, % IssueTracker
+    global AppIssueTracker
+    Run, % AppIssueTracker
 }
 
 TrayErrorsLog() {

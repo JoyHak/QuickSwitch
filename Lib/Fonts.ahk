@@ -112,18 +112,21 @@ InitMenuFont() {
     (LTrim Join`s
     The font has been changed. To roll back changes, open the settings,
     make the field empty and set the size to 0.
-    `n`nRestart " ScriptName " to display new font?
+    `n`nRestart " App.Name " to display new font?
     )"
     
     IfMsgBox, % "yes"
         Restart(, A_IsAdmin)
 }
 
+App.SysMenuFont := ""
+App.SysMenuFontSize := 0
+
 ValidateMenuFont(_name, _size) {
     ; Returns a pairs "param=value" where `value` is the new font and it's size
     ; if the user agreed to change the font, otherwise the old ones.
     ; See SetMenuFont() and InitMenuFont()
-    global ScriptName, Last, App
+    global Last, App
     
     if (_name = Last.MenuFont && _size = Last.MenuFontSize) {
         return "MenuFont=" _name "`nMenuFontSize=" _size "`n"
@@ -149,7 +152,7 @@ ValidateMenuFont(_name, _size) {
     (LTrim Join`s
     for all menus in the system.
     `n`nThe font in the tray menu and context menu will be changed;
-    the font in the " ScriptName " menu will be changed.
+    the font in the " App.Name " menu will be changed.
     `n`nDo you want to continue?
     )"
     

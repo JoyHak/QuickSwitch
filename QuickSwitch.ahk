@@ -1,12 +1,13 @@
-ScriptName    := "QuickSwitch"
+App := {}
+App.Name  := "QuickSwitch"
 ;@Ahk2Exe-SetProductName %A_PriorLine~.*"(.*)"~$1%
-ScriptVersion := "1.9.23"
+App.Build := "1.9.25"
 ;@Ahk2Exe-SetVersion %A_PriorLine~.*"(.*)"~$1%
 ;@Ahk2Exe-Set IsPreRelease, 1
-ScriptRepo    := "https://github.com/JoyHak/QuickSwitch"
-IssueTracker  := "https://github.com/JoyHak/QuickSwitch/issues/new?template=bug-report.yaml"
-ScriptDescription := "Quickly Switch to the folder from any file manager v" ScriptVersion
-;@Ahk2Exe-SetDescription %A_PriorLine~.*"(.*)v" ScriptVersion~$1%
+AppSource       := "https://github.com/JoyHak/QuickSwitch"
+AppIssueTracker := "https://github.com/JoyHak/QuickSwitch/issues/new?template=bug-report.yaml"
+AppDescription  := "Quickly Switch to the folder from any file manager v" App.Build
+;@Ahk2Exe-SetDescription %A_PriorLine~.*"(.*)v" App.Build~$1%
 ;@Ahk2Exe-SetMainIcon Icons\QuickSwitch.ico
 ;@Ahk2Exe-SetCopyright Rafaello
 ;@Ahk2Exe-SetCompanyName ToYu studio
@@ -28,10 +29,9 @@ CoordMode, % "Menu", % "Screen"
 CoordMode, % "Mouse", % "Screen"
 FileEncoding, % "UTF-8"
 
-INI         := ScriptName ".ini"     ; see Lib\Values.ahk for details about .ini
+INI         := App.Name ".ini"     ; see Lib\Values.ahk for details about .ini
 ErrorsLog   := "Errors.log"          ; file for error dumps and tracing
 ErrorsCount := 0                     ; track how many errors occurred in a short period of time
-IsLogReady  := false
 
 PinnedPaths    := []
 FavoritePaths  := []
@@ -70,7 +70,7 @@ if IsFile(INI) {
     ReadValues()
     Last.AutoStartup  := AutoStartup
 } else {
-    App.IsNewUser := true
+    App.IsNewUser     := true
     GetMenuFont(MenuFont, MenuFontSize)
     
     Last.MenuFont     := App.SysMenuFont     := MenuFont

@@ -12,18 +12,10 @@ Validators return a string "paramName=value", which will be written to INI.
 It is not recommended to write values directly via IniWrite as they may be incorrect.
 */
 
-; These parameters are not saved in the INI.
-; You can find the meaning of each option in the Main and Lib\SettingsBackend.ahk files
 LastTabSettings     :=  1
-SelectPathAttempts  :=  3
-DialogAction        :=  0
-DialogId            :=  0
-EditId              :=  0
-DialogProcess       :=  "Dummy"
-IsDialogClosed      :=  true
-
 FromSettings        :=  false
 
+; Options from "Reset" tab
 DeleteDialogs       :=  false
 DeletePinned        :=  false
 DeleteFavorites     :=  false
@@ -31,14 +23,7 @@ DeleteClipboard     :=  false
 DeleteKeys          :=  false
 NukeSettings        :=  false
 
-; Stores previous value of some global variables
-Last := {DialogId: 0, DialogProcess: "", DarkTheme: false}
-
-; Internal data
-App  := {VersionStr:  "", IsNewUser: false
-       , PinnedPaths: ""
-       , SysMenuFont: "", SysMenuFontSize: 0}                    
-
+; You can find the meaning of each option in the Lib\SettingsFronted.ahk
 SetDefaultValues() {
     /*
     Sets defaults without overwriting existing INI.
@@ -243,8 +228,9 @@ ReadValues() {
 
     local _line := "", _section := ""
         , _array, _key, _value, _ex
-
+    
     try {
+        App.PinnedPaths := ""
         local _FileEncoding := A_FileEncoding
         FileEncoding, % "UTF-16"
 
@@ -316,23 +302,27 @@ OnExitWrite() {
     }
 
     ; Overwrite other sections
-    _data .= "[Dialogs]`r`n"
-    for _dialog, _action in FileDialogs {
-        _data .= _dialog "=" _action "`r`n"
+    _data .= "[App]"
+    if PinnedPaths.Length() {
+        _data .= "`r`nPinnedPaths="
+        for _index, _arr in GetUniqPaths(PinnedPaths) {
+            if (_index > 1)
+                _data .= "|" . _arr[1]
+            else
+                _data .= _arr[1]
+        }
     }
-
-    _data .= "[App]`r`nPinnedPaths="
-    for _index, _arr in GetUniqPaths(PinnedPaths) {
-        if (_index > 1)
-            _data .= "|" . _arr[1]
-        else
-            _data .= _arr[1]
+    if App.Count() {
+        for _key, _value in App {
+            _data .= "`r`n" _key "=" _value
+        }    
     }
-
-    for _key, _value in App {
-        _data .= "`r`n" _key "=" _value
+    if FileDialogs.Count() {
+        _data .= "`r`n[Dialogs]`r`n"
+        for _dialog, _action in FileDialogs {
+            _data .= _dialog "=" _action "`r`n"
+        }
     }
-
     try {
         _ini.Pos := 0
         _ini.Length := 0

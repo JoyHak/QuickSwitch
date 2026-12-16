@@ -1,6 +1,6 @@
 ; Contains functions for switching Menu and GUI to dark / light / mica mode
 
-IsThemesAvailable := (VerCompare(A_OSVersion, "10.0.26100") >= 0) && !InStr(A_OSVersion, "WIN_")
+App.IsThemesAvailable := (VerCompare(A_OSVersion, "10.0.26100") >= 0) && !InStr(A_OSVersion, "WIN_")
 
 SetDarkTheme(_winId) {
     ; Sets dark theme for all non-text window controls.
@@ -31,8 +31,8 @@ SetDarkTheme(_winId) {
         case "msctls_updown32", "ListBox", "CheckBox":
             SetWindowTheme(A_LoopField, "DarkMode_Explorer")
         case "Button":
-            global IsThemesAvailable
-            if (IsThemesAvailable || !IsCheckbox(A_LoopField)) {
+            global App
+            if (App.IsThemesAvailable || !IsCheckbox(A_LoopField)) {
                 ; Checkbox text may become inverted on previous Windows builds
                 SetWindowTheme(A_LoopField, "DarkMode_Explorer")
             }
@@ -62,7 +62,6 @@ IsCheckbox(_control) {
 
 
 SetWindowTheme(_winId, _theme := "DarkMode_DarkTheme", _enforce := false) {
-    global IsThemesAvailable
     
     static uxTheme := DllCall("LoadLibrary", "str", "uxtheme.dll", "ptr")
 	static SetWindowTheme := DllCall("GetProcAddress", "ptr", uxTheme, "astr", "SetWindowTheme", "ptr")
@@ -73,7 +72,8 @@ SetWindowTheme(_winId, _theme := "DarkMode_DarkTheme", _enforce := false) {
     
     SetImmersiveDarkMode(_winId)
 
-    if (IsThemesAvailable && !_enforce)
+    global App
+    if (App.IsThemesAvailable && !_enforce)
         _theme := "DarkMode_DarkTheme"
     
     DllCall(SetWindowTheme, "ptr", _winId, "str", _theme, "ptr", 0)
@@ -357,6 +357,8 @@ IsDarkTheme() {
     }
     return false
 }
+
+Last.DarkTheme := false
 
 SetMenuDarkTheme() {
     ; Applies dark theme to the context menu
