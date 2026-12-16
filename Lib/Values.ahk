@@ -23,6 +23,14 @@ DeleteClipboard     :=  false
 DeleteKeys          :=  false
 NukeSettings        :=  false
 
+; !!!
+DarkTheme           := IsDarkTheme()
+
+_Or(a, b) {
+    ; Can be replaced with (a || b) in v2
+    return a ? a : b
+}
+
 ; You can find the meaning of each option in the Lib\SettingsFronted.ahk
 SetDefaultValues() {
     /*
@@ -96,7 +104,6 @@ SetDefaultValues() {
     GuiColor       := DarkTheme ? DarkColor : DefaultColor
     
     IconsSize      := 25
-    Last.IconsSize := IconsSize  
     MainFontSize   := 10
     MenuFontSize   := 0
     MainFont       := "Tahoma"
@@ -124,14 +131,128 @@ SetDefaultValues() {
         MainIcon := ""
     if !IsPath(IconsDir)
         IconsDir := ""
-    
-    Last.IconsDir := IconsDir
 }
 
-;─────────────────────────────────────────────────────────────────────────────
-;
+ResetLastValues() {
+    global
+    
+    local _key, _
+    for _key, _ in Last {
+        Last[_key] := %_key%
+    }
+}
+
+SetDefaultValues() {
+    global
+    
+    local _key, _value
+    for _key, _value in Last {
+        %_key% := _value
+    }
+}
+
+SetDefaultValues() {
+    /*
+    Sets defaults without overwriting existing INI.
+    These values are used if:
+    - INI settings are invalid;
+    - INI doesn't exist (yet);
+    - the values must be reset;
+
+    You can find the meaning of each option in Lib\SettingsFrontend.ahk
+    */
+    global
+    
+    ShowManagers        :=  true
+    AutoStartup         :=  true
+    PathNumbers         :=  true
+    DeleteDuplicates    :=  true
+    ShowIcons           :=  true
+    ShowNoSwitch        :=  true
+    ShowAfterSettings   :=  true
+    SendEnter           :=  true
+    
+    AutoSwitch          :=  false
+    ShowAlways          :=  false
+    ShowAfterSelect     :=  false
+    BlackListProcess    :=  false
+
+    ActiveListerOnly    :=  false
+    ActivePaneOnly      :=  false
+    ActiveTabOnly       :=  false
+    ShowAllDesktops     :=  false
+    ShowLockedTabs      :=  false
+
+    ShowFavorites       :=  false
+    ShowPinned          :=  false
+    ShowClipboard       :=  false
+
+    ShortPath           :=  false
+    ShortenEnd          :=  false
+    ShowDriveLetter     :=  false
+    ShowFirstSeparator  :=  false
+    
+    SaveUiPosition      :=  false
+    KeepLargeErrorsLog  :=  false
+;@Ahk2Exe-IgnoreBegin
+    ShowAfterRestart    :=  false
+    ShowUiAfterRestart  :=  false
+    ShowOpenDialog      :=  false
+    ShowSaveAsDialog    :=  false
+    SaveLastTab         :=  true
+    
+    RestartKey   := "^sc1F"  ; Ctrl+S
+    RestartWhere := "ahk_exe notepad++.exe"
+    UiPosX := UiPosY := 0
+;@Ahk2Exe-IgnoreEnd
+    
+    ; Short path
+    DirsCount     := 3
+    DirNameLength := 20
+    PathLimit     := 9
+    PathSeparator := "\"
+    ShortNameIndicator := ".."
+    
+    ; Appearance    
+    DarkTheme      := IsDarkTheme()
+    
+    DefaultColor   := ""
+    DarkColor      := "202020"
+    LightColor     := "FFFFFF"
+    MenuColor      := DarkTheme ? DarkColor : DefaultColor
+    GuiColor       := DarkTheme ? DarkColor : DefaultColor
+    
+    IconsSize      := 25
+    MainFontSize   := 10
+    MenuFontSize   := 0
+    MainFont       := "Tahoma"
+    MenuFont       := ""
+    
+    ListerIndex      := 0
+    AutoSwitchIndex  := 1
+    AutoSwitchTarget := "ManagersPaths"
+    
+    ; Hotkeys
+    PinMousePlaceholder     := "Right"
+    MainMousePlaceholder    := ""
+    EnforceMousePlaceholder := "Ctrl+Shift+Win+0"
+    RestartMousePlaceholder := ""
+
+    ; Requires validation
+    PinKey        := "RButton"
+    MainKey       := "^sc10"  ; Ctrl+Q
+    EnforceKey    := EnforceMousePlaceholder
+    IconsDir      := "Icons"
+    FavoritesDir  := "Favorites"
+    
+    MainIcon     := IconsDir "\QuickSwitch.ico"
+    if !IsFile(MainIcon)
+        MainIcon := ""
+    if !IsPath(IconsDir)
+        IconsDir := ""
+}
+
 WriteValues() {
-;─────────────────────────────────────────────────────────────────────────────
     /*
     Calls validators and writes global variables to INI.
 
@@ -140,78 +261,32 @@ WriteValues() {
     */
     global
     
-    local _values := "
-    (LTrim
-    DarkTheme="               DarkTheme               "
-    ShowManagers="            ShowManagers            "
-    AutoStartup="             AutoStartup             "
-    PathNumbers="             PathNumbers             "
-    DeleteDuplicates="        DeleteDuplicates        "
-    ShowNoSwitch="            ShowNoSwitch            "
-    ShowAfterSettings="       ShowAfterSettings       "
-    ShowAlways="              ShowAlways              "
-    ShowAfterSelect="         ShowAfterSelect         "
-    AutoSwitch="              AutoSwitch              "
-    AutoSwitchIndex="         AutoSwitchIndex         "
-    AutoSwitchTarget="        AutoSwitchTarget        "
-    BlackListProcess="        BlackListProcess        "
-    SendEnter="               SendEnter               "
-    ListerIndex="             ListerIndex             "
-    ShowAllDesktops="         ShowAllDesktops         "
-    ActivePaneOnly="          ActivePaneOnly          "
-    ActiveTabOnly="           ActiveTabOnly           "
-    ShowLockedTabs="          ShowLockedTabs          "
-    ShowPinned="              ShowPinned              "
-    ShowClipboard="           ShowClipboard           "
-    ShortPath="               ShortPath               "
-    ShortenEnd="              ShortenEnd              "
-    ShowDriveLetter="         ShowDriveLetter         "
-    ShowFirstSeparator="      ShowFirstSeparator      "
-    KeepLargeErrorsLog="      KeepLargeErrorsLog      "
-    IconsSize="               IconsSize               "
-    MainFontSize="            MainFontSize            "
-    DirsCount="               DirsCount               "
-    DirNameLength="           DirNameLength           "
-    PathLimit="               PathLimit               "
-    PathSeparator="           PathSeparator           "
-    ShortNameIndicator="      ShortNameIndicator      "
-    PinMousePlaceholder="     PinMousePlaceholder     "
-    MainMousePlaceholder="    MainMousePlaceholder    "
-    EnforceMousePlaceholder=" EnforceMousePlaceholder "
-    )"
+    PinKey     := _Or(PinMousePlaceholder,      PinKey)
+    MainKey    := _Or(MainMousePlaceholder,     MainKey)
+    EnforceKey := _Or(EnforceMousePlaceholder,  EnforceKey)
 
-    _values .= "`n"
-    . ValidateKey(      "PinKey",        (PinMousePlaceholder     ? PinMousePlaceholder     : PinKey),      "",  "Off",  "Dummy")  ; Init and dont use this key
-    . ValidateKey(      "MainKey",       (MainMousePlaceholder    ? MainMousePlaceholder    : MainKey),     "",  "Off",  "ShowMenu")
-    . ValidateKey(      "EnforceKey",    (EnforceMousePlaceholder ? EnforceMousePlaceholder : EnforceKey),  "$", "On",   "EnforceShowMenu")
-    . ValidateColor(    "GuiColor",      GuiColor)
-    . ValidateColor(    "MenuColor",     MenuColor)
-    . ValidateMenuFont(  MenuFont,       MenuFontSize)
-    . ValidateFont(     "MainFont",      MainFont)
-    . ValidateTrayIcon( "MainIcon",      MainIcon)
-    . ValidateDirectory("IconsDir",      IconsDir,      "ShowIcons",     ShowIcons)
-    . ValidateDirectory("FavoritesDir",  FavoritesDir,  "ShowFavorites", ShowFavorites)
-
-
+    ValidateKey(      "PinKey",        PinKey,      "",  "Off",  "Dummy")  ; Init and dont use this key
+    ValidateKey(      "MainKey",       MainKey,     "",  "Off",  "ShowMenu")
+    ValidateKey(      "EnforceKey",    EnforceKey,  "$", "On",   "EnforceShowMenu")
+    ValidateColor(    "GuiColor",      GuiColor)
+    ValidateColor(    "MenuColor",     MenuColor)
+    ValidateMenuFont(  MenuFont,       MenuFontSize)
+    ValidateFont(     "MainFont",      MainFont)
+    ValidateTrayIcon( "MainIcon",      MainIcon)
+    ValidateDirectory("IconsDir",      IconsDir,      ShowIcons)
+    ValidateDirectory("FavoritesDir",  FavoritesDir,  ShowFavorites)
 ;@Ahk2Exe-IgnoreBegin
-    _values .= "
-    (LTrim
-    RestartWhere="            RestartWhere            "
-    RestartMousePlaceholder=" RestartMousePlaceholder "
-    ShowAfterRestart="        ShowAfterRestart        "
-    ShowUiAfterRestart="      ShowUiAfterRestart      "
-    SaveLastTab="             SaveLastTab             "
-    SaveUiPosition="          SaveUiPosition          "
-    UiPosX="                  UiPosX                  "
-    UiPosY="                  UiPosY                  "
-    ShowOpenDialog="          ShowOpenDialog          "
-    ShowSaveAsDialog="        ShowSaveAsDialog        "
-    )"
-
-    _values .= "`n"
-    . ValidateKey(    "RestartKey",     (RestartMousePlaceholder ? RestartMousePlaceholder : RestartKey), "~", "On", "RestartApp")
-    . (SaveLastTab ? ("LastTabSettings=" LastTabSettings "`n") : "")
+    RestartKey := _Or(RestartMousePlaceholder,  RestartKey)
+    ValidateKey(     "RestartKey",     RestartKey,  "~", "On",   "RestartApp")
+    
+    if (IsSet(SaveLastTab) && !SaveLastTab)
+        Last.Delete("LastTabSettings")
 ;@Ahk2Exe-IgnoreEnd
+
+    local _key, _, _values := ""
+    for _key, _ in Last {
+        _values .= "`n" _key "=" %_key%
+    }
 
     try {
         IniWrite, % _values, % INI, % "Global"
@@ -274,7 +349,6 @@ ReadValues() {
          }
     }
     App.Delete("PinnedPaths")
-    Last.SendEnter := SendEnter
 }
 
 OnExitWrite() {
@@ -334,80 +408,46 @@ OnExitWrite() {
     }
 }
 
-ReadValue(_paramName, _section := "Global", _default := "") {
-    global INI
-    IniRead, _value, % INI, % _section, % _paramName, % _default
-    
-    if (_value = "ERROR") {
-        throw Exception("Parameter """ _paramName """ not found in [" _section "]"
-                      , _paramName " read"
-                      , GetFileError(INI, A_LastError))
-    }
-    
-    return _value
-}
-
-WriteValue(_paramName, _value, _section) {
-    global INI
-    
-    if (_section = "")
-        throw Exception("Section cannot be empty")    
-    if (_section = "Global")
-        throw Exception("The value will be overwritten in WriteValues()")
-    
-    try {            
-        IniWrite, % _value, % INI, % _section, % _paramName
-    } catch {        
-        throw Exception("Unable to write """ _paramName """ to [" _section "]"
-                      , "write " _paramName
-                      , GetFileError(INI, A_LastError, true))    
-    }
-}
-
-;─────────────────────────────────────────────────────────────────────────────
-;
-ValidateKey(_paramName, _sequence, _prefix := "", _state := "On", _function := "") {
-;─────────────────────────────────────────────────────────────────────────────
+ValidateKey(_paramName, ByRef sequence, _prefix := "", _state := "On", _function := "") {
     /*
     Converts `sequence` to scancodes or internal mouse buttons.
     Replaces modifier names to standard modifiers symbols:  ! ^ + #
 
-    If converted, returns "paramName=key", creates a new key in `hotkeys`.
-    Disables old key bound to `function` (if any) and removes it from `hotkeys`.
-    If key is incorrect, reads it from INI
+    If successfully converted and registered as a hotkey, returns true.
+    Disables old key bound to `_function` (if any).
     */
     static hotkeys := {}
 
     try {
-        if !_sequence {
+        if !sequence {
             if hotkeys.HasKey(_paramName) {
                 ; Unregister hotkey
                 Hotkey, % hotkeys[_paramName], % "Off"
                 hotkeys.Delete(_paramName)
             }
-            return _paramName "=`n"
+            return false
         }
 
         ; Early return: set state for existing hotkey
         if (!_function && hotkeys.HasKey(_paramName)) {
             Hotkey, % hotkeys[_paramName], % _state
-            return ""
+            return true
         }
 
-        if (_sequence ~= "i)sc[a-f0-9]+") {
+        if (sequence ~= "i)sc[a-f0-9]+") {
             ; Already converted to Scan Code
-            _key := _sequence
-        } else if (GetMouseList("isMouse", _sequence)) {
+            _key := sequence
+        } else if (GetMouseList("isMouse", sequence)) {
             ; Convert mouse button from friendly to internal name
-            _key := GetMouseList("convertMouse", _sequence)
-        } else if (GetMouseList("isSpecial", _sequence)) {
+            _key := GetMouseList("convertMouse", sequence)
+        } else if (GetMouseList("isSpecial", sequence)) {
             ; Don't convert, use hook
-            _key    := _sequence
+            _key    := sequence
             _prefix := "$"
         } else {
             ; Convert sequence to Scan Code
             _key := ""
-            Loop, parse, _sequence
+            Loop, parse, sequence
             {
                 if (!(A_LoopField ~= "[\!\^\+\#<>]")
                   && _code := GetKeySC(A_LoopField)) {
@@ -428,23 +468,20 @@ ValidateKey(_paramName, _sequence, _prefix := "", _state := "On", _function := "
         Hotkey, % _prefix . _key, % _function, % _state
         hotkeys[_paramName] := _prefix . _key
 
-        if !_paramName {
-            return ""
-        }
-        return _paramName "=" _key "`n"
+        return true
 
     } catch _ex {
         if !_paramName {
-            return ""
+            return false
         }
         
         _ex.what    .= " " _paramName
-        _ex.message := "Unable to register hotkey """ . _prefix . _sequence . """. " . _ex.message
+        _ex.message := "Unable to register hotkey """ . _prefix . sequence . """. " . _ex.message
         _ex.extra   .= " `nBound to " _function "(), state = " _state
         LogException(_ex)
 
         ; Return value from config
-        _default := ReadValue(_paramName, , A_Space)
-        return _paramName "=" _default "`n"
+        Last.%_paramName%
+        return false
     }
 }

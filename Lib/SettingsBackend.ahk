@@ -32,7 +32,6 @@ SaveSettings() {
     DeleteSections()
     
     WriteValues()
-    ReadValues()
     DeleteMenu()
     
     if ShowFavorites

@@ -144,15 +144,10 @@ GetUniqPaths(paths) {
     return _paths
 }
 
-ValidateDirectory(_paramName, ByRef path, _associatedParamName := "", ByRef associatedParam := false) {
+ValidateDirectory(_paramName, ByRef path, ByRef associatedParam := false) {
     /*
-    Resolves variables in path, filters it, checks if its exists.
-    If not, sets `associatedParam` value to 0.
-    Returns 2-line string which depends on path existence:
-   "paramName=path or config value
-    associatedParamName=it's value"
-
-    Returns an empty string if `paramName` is empty and path doesn't exist.
+    Resolves variables in path and filters it.
+    Returns true if the resolved path exists.
     */
 
     ; https://learn.microsoft.com/en-us/windows/win32/api/shlwapi/nf-shlwapi-pathisdirectoryw
@@ -160,35 +155,28 @@ ValidateDirectory(_paramName, ByRef path, _associatedParamName := "", ByRef asso
     static IsDir   := DllCall("GetProcAddress", "Ptr", shlwapi, "astr", "PathIsDirectoryW", "ptr")
     
     path := GetResolvedPath(path)
-    if (path && DllCall(IsDir, "str", path)) {
-        if _associatedParamName {
-           _associatedParamName .= "=" associatedParam "`n"
-        }
-        return _paramName "=" path "`n" _associatedParamName
-    }
+    if (path && DllCall(IsDir, "str", path))
+        return true
 
     if !_paramName
-        return ""
+        return false
 
     ; If path is empty, assume it's intentional and skip this block
     _default := ""
     if (path) {
-        try {
-            _default := ReadValue(_paramName)
-            if (associatedParam) {
-                LogError("Directory not found: '" path "'", _paramName, "Specify the full path to the directory")
-            }
+        global Last
+        if Last.HasKey(_paramName) {
+            _default := Last.%_paramName%
+        }
+        if (associatedParam) {
+            LogError("Directory not found: '" path "'", _paramName, "Specify the full path to the directory")
         }
     }
 
-    if (_default && DllCall(IsDir, "str", _default)) {
+    if (_default && DllCall(IsDir, "str", _default))
         path := _default
-    } else {
+    else
         associatedParam := false
-    }
 
-    if _associatedParamName
-       _associatedParamName .= "=" associatedParam "`n"
-
-    return _paramName "=" path "`n" _associatedParamName
+    return false
 }

@@ -358,8 +358,6 @@ IsDarkTheme() {
     return false
 }
 
-Last.DarkTheme := false
-
 SetMenuDarkTheme() {
     ; Applies dark theme to the context menu
 	; https://www.autohotkey.com/boards/viewtopic.php?f=13&t=94661&hilit=dark#p426437
@@ -423,23 +421,22 @@ SetPickedColor(_control := 0) {
 ValidateColor(_paramName, ByRef color) {
     /*
     Searches for a HEX number in any form: 0x, #, h, ...
-
-    If found, returns "paramName=color".
-    If color is incorrect, reads it from INI
+    Returns true if color is valid.
     */
 
     if (color != "") {
         if (RegExMatch(color, "i)[a-f0-9]{6}$", _color))
-            return _paramName "=" _color "`n"
+            return true
 
         if !_paramName
-            return ""
+            return false
 
         LogError("Wrong color: '" color "'. Enter the HEX value", _paramName)
-        _default := ReadValue(_paramName, , A_Space)
-        color := _default
-        return _paramName "=" _default "`n"
+        
+        global Last
+        color := Last.%_paramName%
+        return false
     }
 
-    return _paramName "=`n"
+    return false
 }

@@ -105,7 +105,7 @@ InitMenuFont() {
     if (MenuFont = Last.MenuFont && MenuFontSize = Last.MenuFontSize)
         return
 
-    if !SetMenuFont(MenuFont, MenuFontSize)
+    if (MenuFont && !SetMenuFont(MenuFont, MenuFontSize))
         return
 
     MsgBox, % (4 + 262144),, % "
@@ -122,32 +122,25 @@ InitMenuFont() {
 App.SysMenuFont := ""
 App.SysMenuFontSize := 0
 
-ValidateMenuFont(_name, _size) {
-    ; Returns a pairs "param=value" where `value` is the new font and it's size
-    ; if the user agreed to change the font, otherwise the old ones.
-    ; See SetMenuFont() and InitMenuFont()
+ValidateMenuFont(ByRef name, ByRef size := 0) {
+    ; Returns true if want would be changed
+    ; or if the user agreed to change the font.
+    ; See SetMenuFont() and InitMenuFont().
     global Last, App
-    
-    if (_name = Last.MenuFont && _size = Last.MenuFontSize) {
-        return "MenuFont=" _name "`nMenuFontSize=" _size "`n"
-    }
-    
-    ValidateFont("MenuFont", _font := _name)
-    if (_font != _name) {
-        return "MenuFont=" Last.MenuFont "`nMenuFontSize=" Last.MenuFontSize "`n"
-    }
 
-    _warningMsg := "The font "
-    if !(_name || _size)
-        _warningMsg .= "will be reset to system defaults "
+    if (name = Last.MenuFont && size = Last.MenuFontSize)
+        return false
+    if (name && !ValidateFont("MenuFont", name))
+        return false
 
-    if _name
-        _warningMsg .= "will be set to """ _name """ "
-    if (_name && _size)
+    _warningMsg  := "The font "
+    if (name != Last.MenuFont)
+        _warningMsg .= "will be set to " _Or(name, "system default") " "
+    if (name != Last.MenuFont && size != Last.MenuFontSize)
         _warningMsg .= "and its "
-    if _size
-        _warningMsg .= "size will be set to " _size " "
-
+    if (size != Last.MenuFontSize)
+        _warningMsg .= "size will be set to " _Or(size, "default size") " "
+    
     _warningMsg .= "
     (LTrim Join`s
     for all menus in the system.
@@ -156,17 +149,41 @@ ValidateMenuFont(_name, _size) {
     `n`nDo you want to continue?
     )"
     
-    _newName := _name ? _name : App.SysMenuFont
-    _newSize := _size ? _size : App.SysMenuFontSize
+    _newName := _Or(name, App.SysMenuFont)
+    _newSize := _Or(size, App.SysMenuFontSize)
     
     if !MsgWarn(_warningMsg) {
         ; Restore previous values
-        Last.MenuFont := _name
-        Last.MenuFontSize := _size
-        return "MenuFont=" _name "`nMenuFontSize=" _size "`n"
+        name := Last.MenuFont
+        size := Last.MenuFontSize
+        return false
+    }
+    
+    name := _newName
+    size := _newSize        
+    return true
+}
+
+ValidateFont(_paramName, ByRef font) {
+    ; Returns true if the font is installed 
+    ; for current user or system-wide.
+    if (font != "") {
+        static list := "|" GetInstalledFonts() "|"
+        if InStr(list, "|" font "|") {
+            return true
+        }
+        
+        if !_paramName
+            return false
+
+        LogError("Font is not installed: '" font "'", _paramName)
+        
+        global Last
+        font := Last.%_paramName%
+        return false
     }
 
-    return "MenuFont=" _newName "`nMenuFontSize=" _newSize "`n"
+    return false
 }
 
 
@@ -370,24 +387,4 @@ EnumMetafileFont(_hdc, _table, _record, _tableEntries, _logFont) {
         DllCall("RtlMoveMemory", "ptr", _logFont, "ptr", _record + elfLogFontOff, "ptr", sizeOfLFW)
     }
     return 1
-}
-
-ValidateFont(_paramName, ByRef font) {
-    if (font != "") {
-        static list := "|" GetInstalledFonts() "|"
-        if InStr(list, "|" font "|") {
-            return _paramName "=" font "`n"
-        }
-        
-        if !_paramName
-            return ""
-
-        LogError("Font is not installed: '" font "'", _paramName)
-        
-        _default := ReadValue(_paramName, , A_Space)
-        font := _default
-        return _paramName "=" _default "`n"
-    }
-
-    return _paramName "=`n"
 }
