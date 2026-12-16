@@ -44,7 +44,7 @@ ValidateTrayIcon(_paramName, ByRef icon) {
     LogError("Icon '" icon "' not found", "tray icon", "Specify the full path to the file")
     
     global Last
-    icon := Last.%_paramName%
+    icon := Last[_paramName]
     return false
 }
 
@@ -63,8 +63,8 @@ TrayIssueTracker() {
 }
 
 TrayErrorsLog() {
-    global ErrorsLog
-    Run, % ErrorsLog
+    global App
+    Run, % App.Log
 }
 
 TrayRestart() {

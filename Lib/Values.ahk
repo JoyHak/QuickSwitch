@@ -1,148 +1,143 @@
 /*
 Contains all global variables necessary for the application.
-Objects are intentionally not used due to their inconsistent behavior on v1.1.
+Classes are intentionally not used due to their inconsistent behavior on v1.1.
 
-Сontains functions for reading and writing to disk (to the .ini file).
-"INI" param must be a path to a write-accessible file with UTF-16 LE BOM encoding:
+Сontains functions for reading and writing data to the disk.
+config must be a path to a write-accessible file with UTF-16 LE BOM encoding:
 https://www.autohotkey.com/docs/v1/lib/IniRead.htm
 
-Contains validators that are responsible for parsing and rolling back incorrect values from settings
-back to values from the INI; disabling certain options when values are empty.
-Validators return a string "paramName=value", which will be written to INI.
-It is not recommended to write values directly via IniWrite as they may be incorrect.
+Contains validators that are responsible for parsing and rolling back incorrect values from Settings
+back to values from the snapshot (Last) and disabling certain options when values are empty.
+Validators can change input variables by reference if it is incorrect.
+After that variables would be saved on disk.
 */
 
-LastTabSettings     :=  1
-FromSettings        :=  false
+LastTabSettings := 1
+IsFromSettings  := false
 
 ; Options from "Reset" tab
-DeleteDialogs       :=  false
-DeletePinned        :=  false
-DeleteFavorites     :=  false
-DeleteClipboard     :=  false
-DeleteKeys          :=  false
-NukeSettings        :=  false
-
-; !!!
-DarkTheme           := IsDarkTheme()
+DeleteDialogs   := false
+DeletePinned    := false
+DeleteFavorites := false
+DeleteClipboard := false
+DeleteKeys      := false
+NukeSettings    := false
 
 _Or(a, b) {
     ; Can be replaced with (a || b) in v2
     return a ? a : b
 }
 
-; You can find the meaning of each option in the Lib\SettingsFronted.ahk
-SetDefaultValues() {
+SetDefaultLastValues() {
     /*
-    Sets defaults without overwriting existing INI.
-    These values are used if:
-    - INI settings are invalid;
-    - INI doesn't exist (yet);
-    - the values must be reset;
-
-    You can find the meaning of each option in Lib\SettingsFrontend.ahk
+    A snapshot of the main values that will be used in the Settings.
+    `Validate*` functions may roll back an invalid value from this snapshot.
+    You can find the meaning of each option in the Lib\SettingsFronted.ahk
     */
-    global
+    global Last
     
-    ShowManagers        :=  true
-    AutoStartup         :=  true
-    PathNumbers         :=  true
-    DeleteDuplicates    :=  true
-    ShowIcons           :=  true
-    ShowNoSwitch        :=  true
-    ShowAfterSettings   :=  true
-    SendEnter           :=  true
+    ; Menu behavior
+    Last.ShowManagers        :=  true
+    Last.AutoStartup         :=  true
+    Last.PathNumbers         :=  true
+    Last.DeleteDuplicates    :=  true
+    Last.ShowIcons           :=  true
+    Last.ShowNoSwitch        :=  true
+    Last.ShowAfterSettings   :=  true
+    Last.SendEnter           :=  true
     
-    AutoSwitch          :=  false
-    ShowAlways          :=  false
-    ShowAfterSelect     :=  false
-    BlackListProcess    :=  false
+    Last.AutoSwitch          :=  false
+    Last.ShowAlways          :=  false
+    Last.ShowAfterSelect     :=  false
+    Last.BlackListProcess    :=  false
 
-    ActiveListerOnly    :=  false
-    ActivePaneOnly      :=  false
-    ActiveTabOnly       :=  false
-    ShowAllDesktops     :=  false
-    ShowLockedTabs      :=  false
-
-    ShowFavorites       :=  false
-    ShowPinned          :=  false
-    ShowClipboard       :=  false
-
-    ShortPath           :=  false
-    ShortenEnd          :=  false
-    ShowDriveLetter     :=  false
-    ShowFirstSeparator  :=  false
+    Last.ActivePaneOnly      :=  false
+    Last.ActiveTabOnly       :=  false
+    Last.ShowAllDesktops     :=  false
+    Last.ShowLockedTabs      :=  false
     
-    SaveUiPosition      :=  false
-    KeepLargeErrorsLog  :=  false
+    ; Special paths
+    Last.ShowFavorites       :=  false
+    Last.ShowPinned          :=  false
+    Last.ShowClipboard       :=  false
+    
+    ; Short path
+    Last.ShortPath           :=  false
+    Last.ShortenEnd          :=  false
+    Last.ShowDriveLetter     :=  false
+    Last.ShowFirstSeparator  :=  false
+    
+    ; "App" tab
+    Last.SaveUiPosition      :=  false
+    Last.KeepLargeErrorsLog  :=  false
 ;@Ahk2Exe-IgnoreBegin
-    ShowAfterRestart    :=  false
-    ShowUiAfterRestart  :=  false
-    ShowOpenDialog      :=  false
-    ShowSaveAsDialog    :=  false
-    SaveLastTab         :=  true
+    ; "App" tab for .ahk version only
+    Last.ShowAfterRestart    :=  false
+    Last.ShowUiAfterRestart  :=  false
+    Last.ShowOpenDialog      :=  false
+    Last.ShowSaveAsDialog    :=  false
+    Last.SaveLastTab         :=  true
+    Last.LastTabSettings     :=  1
     
-    RestartKey   := "^sc1F"  ; Ctrl+S
-    RestartWhere := "ahk_exe notepad++.exe"
-    UiPosX := UiPosY := 0
+    Last.RestartMousePlaceholder := ""  ; user-friendly placeholder
+    Last.RestartKey   := "^sc1F"        ; Ctrl+S
+    Last.RestartWhere := "ahk_exe notepad++.exe"
+    Last.UiPosX       := 0
+    Last.UiPosY       := 0
 ;@Ahk2Exe-IgnoreEnd
     
     ; Short path
-    DirsCount     := 3
-    DirNameLength := 20
-    PathLimit     := 9
-    PathSeparator := "\"
-    ShortNameIndicator := ".."
+    Last.DirsCount     := 3
+    Last.DirNameLength := 20
+    Last.PathLimit     := 9
+    Last.PathSeparator := "\"
+    Last.ShortNameIndicator := ".."
     
-    ; Appearance    
-    DarkTheme      := IsDarkTheme()
+    ; Appearance
+    global DarkTheme    := IsDarkTheme()
+    Last.DarkTheme      := false
+    Last.DefaultColor   := ""
+    Last.DarkColor      := "202020"
+    Last.LightColor     := "FFFFFF"
+    Last.MenuColor      := DarkTheme ? Last.DarkColor : Last.DefaultColor
+    Last.GuiColor       := DarkTheme ? Last.DarkColor : Last.DefaultColor
     
-    DefaultColor   := ""
-    DarkColor      := "202020"
-    LightColor     := "FFFFFF"
-    MenuColor      := DarkTheme ? DarkColor : DefaultColor
-    GuiColor       := DarkTheme ? DarkColor : DefaultColor
+    Last.IconsSize      := 25
+    Last.MainFontSize   := 10
+    Last.MenuFontSize   := 0
+    Last.MainFont       := "Tahoma"
+    Last.MenuFont       := ""
+    Last.FavoritesDir   := "Favorites"
+    Last.IconsDir       := "Icons"
+    Last.MainIcon       := Last.IconsDir "\QuickSwitch.ico"
     
-    IconsSize      := 25
-    MainFontSize   := 10
-    MenuFontSize   := 0
-    MainFont       := "Tahoma"
-    MenuFont       := ""
+    ; May not exist if user wants .exe only
+    if !IsFile(Last.MainIcon)
+        Last.MainIcon := ""
+    if !IsPath(Last.IconsDir)
+        Last.IconsDir := ""
     
-    ListerIndex      := 0
-    AutoSwitchIndex  := 1
-    AutoSwitchTarget := "ManagersPaths"
+    ; Menu behavior
+    Last.ListerIndex      := 0
+    Last.AutoSwitchIndex  := 1
+    Last.AutoSwitchTarget := "ManagersPaths"
     
-    ; Hotkeys
-    PinMousePlaceholder     := "Right"
-    MainMousePlaceholder    := ""
-    EnforceMousePlaceholder := "Ctrl+Shift+Win+0"
-    RestartMousePlaceholder := ""
-
-    ; Requires validation
-    PinKey        := "RButton"
-    MainKey       := "^sc10"  ; Ctrl+Q
-    EnforceKey    := EnforceMousePlaceholder
-    IconsDir      := "Icons"
-    FavoritesDir  := "Favorites"
-    
-    MainIcon     := IconsDir "\QuickSwitch.ico"
-    if !IsFile(MainIcon)
-        MainIcon := ""
-    if !IsPath(IconsDir)
-        IconsDir := ""
+    ; User-friendly placeholders
+    Last.PinMousePlaceholder     := "Right"
+    Last.MainMousePlaceholder    := ""
+    Last.EnforceMousePlaceholder := "Ctrl+Shift+Win+0"  ; Parsed in GetMouseList()
+    ; Actual hotkeys
+    Last.PinKey                  := "RButton"
+    Last.MainKey                 := "^sc10"  ; Ctrl+Q
+    Last.EnforceKey              := Last.EnforceMousePlaceholder    
 }
 
-ResetLastValues() {
-    global
-    
-    local _key, _
-    for _key, _ in Last {
-        Last[_key] := %_key%
-    }
-}
-
-SetDefaultValues() {
+RestoreGlobalValues() {
+    /*
+    Sets global values for Settings.
+    Settings can operate with global variables only
+    so we must assign global vars.
+    */
     global
     
     local _key, _value
@@ -151,113 +146,27 @@ SetDefaultValues() {
     }
 }
 
-SetDefaultValues() {
+SnapshotGlobalValues() {
     /*
-    Sets defaults without overwriting existing INI.
-    These values are used if:
-    - INI settings are invalid;
-    - INI doesn't exist (yet);
-    - the values must be reset;
-
-    You can find the meaning of each option in Lib\SettingsFrontend.ahk
+    Saves a snapshot of global values for settings.
+    If the global value is the same as the value from snapshot, 
+    some functions won't do extra work. 
     */
     global
     
-    ShowManagers        :=  true
-    AutoStartup         :=  true
-    PathNumbers         :=  true
-    DeleteDuplicates    :=  true
-    ShowIcons           :=  true
-    ShowNoSwitch        :=  true
-    ShowAfterSettings   :=  true
-    SendEnter           :=  true
-    
-    AutoSwitch          :=  false
-    ShowAlways          :=  false
-    ShowAfterSelect     :=  false
-    BlackListProcess    :=  false
-
-    ActiveListerOnly    :=  false
-    ActivePaneOnly      :=  false
-    ActiveTabOnly       :=  false
-    ShowAllDesktops     :=  false
-    ShowLockedTabs      :=  false
-
-    ShowFavorites       :=  false
-    ShowPinned          :=  false
-    ShowClipboard       :=  false
-
-    ShortPath           :=  false
-    ShortenEnd          :=  false
-    ShowDriveLetter     :=  false
-    ShowFirstSeparator  :=  false
-    
-    SaveUiPosition      :=  false
-    KeepLargeErrorsLog  :=  false
-;@Ahk2Exe-IgnoreBegin
-    ShowAfterRestart    :=  false
-    ShowUiAfterRestart  :=  false
-    ShowOpenDialog      :=  false
-    ShowSaveAsDialog    :=  false
-    SaveLastTab         :=  true
-    
-    RestartKey   := "^sc1F"  ; Ctrl+S
-    RestartWhere := "ahk_exe notepad++.exe"
-    UiPosX := UiPosY := 0
-;@Ahk2Exe-IgnoreEnd
-    
-    ; Short path
-    DirsCount     := 3
-    DirNameLength := 20
-    PathLimit     := 9
-    PathSeparator := "\"
-    ShortNameIndicator := ".."
-    
-    ; Appearance    
-    DarkTheme      := IsDarkTheme()
-    
-    DefaultColor   := ""
-    DarkColor      := "202020"
-    LightColor     := "FFFFFF"
-    MenuColor      := DarkTheme ? DarkColor : DefaultColor
-    GuiColor       := DarkTheme ? DarkColor : DefaultColor
-    
-    IconsSize      := 25
-    MainFontSize   := 10
-    MenuFontSize   := 0
-    MainFont       := "Tahoma"
-    MenuFont       := ""
-    
-    ListerIndex      := 0
-    AutoSwitchIndex  := 1
-    AutoSwitchTarget := "ManagersPaths"
-    
-    ; Hotkeys
-    PinMousePlaceholder     := "Right"
-    MainMousePlaceholder    := ""
-    EnforceMousePlaceholder := "Ctrl+Shift+Win+0"
-    RestartMousePlaceholder := ""
-
-    ; Requires validation
-    PinKey        := "RButton"
-    MainKey       := "^sc10"  ; Ctrl+Q
-    EnforceKey    := EnforceMousePlaceholder
-    IconsDir      := "Icons"
-    FavoritesDir  := "Favorites"
-    
-    MainIcon     := IconsDir "\QuickSwitch.ico"
-    if !IsFile(MainIcon)
-        MainIcon := ""
-    if !IsPath(IconsDir)
-        IconsDir := ""
+    local _key, _
+    for _key, _ in Last {
+        Last[_key] := %_key%
+    }
 }
 
 WriteValues() {
     /*
-    Calls validators and writes global variables to INI.
+    Calls validators and writes global variables to config.
 
     The boolean (checkbox) values is writed immediately.
     The individual special values are checked before writing.
+    Each validator can change the value of a global variable if it is incorrect.
     */
     global
     
@@ -265,7 +174,7 @@ WriteValues() {
     MainKey    := _Or(MainMousePlaceholder,     MainKey)
     EnforceKey := _Or(EnforceMousePlaceholder,  EnforceKey)
 
-    ValidateKey(      "PinKey",        PinKey,      "",  "Off",  "Dummy")  ; Init and dont use this key
+    ValidateKey(      "PinKey",        PinKey,      "",  "Off",  "Dummy")  ; Validate but don't use
     ValidateKey(      "MainKey",       MainKey,     "",  "Off",  "ShowMenu")
     ValidateKey(      "EnforceKey",    EnforceKey,  "$", "On",   "EnforceShowMenu")
     ValidateColor(    "GuiColor",      GuiColor)
@@ -275,6 +184,8 @@ WriteValues() {
     ValidateTrayIcon( "MainIcon",      MainIcon)
     ValidateDirectory("IconsDir",      IconsDir,      ShowIcons)
     ValidateDirectory("FavoritesDir",  FavoritesDir,  ShowFavorites)
+    local _values := ""
+
 ;@Ahk2Exe-IgnoreBegin
     RestartKey := _Or(RestartMousePlaceholder,  RestartKey)
     ValidateKey(     "RestartKey",     RestartKey,  "~", "On",   "RestartApp")
@@ -283,22 +194,22 @@ WriteValues() {
         Last.Delete("LastTabSettings")
 ;@Ahk2Exe-IgnoreEnd
 
-    local _key, _, _values := ""
+    local _key, _
     for _key, _ in Last {
         _values .= "`n" _key "=" %_key%
     }
 
     try {
-        IniWrite, % _values, % INI, % "Global"
+        IniWrite, % Trim(_values, "`r`n"), % App.Config, % "Global"
     } catch {
-        LogError("Please create INI with UTF-16 LE BOM encoding manually: '" INI "'"
+        LogError("Please create config with UTF-16 LE BOM encoding manually: '" App.Config "'"
                , "config"
-               , GetFileError(INI, A_LastError, true))
+               , GetFileError(App.Config, A_LastError, true))
     }
 }
 
 ReadValues() {
-    ; Reads values from INI and updates global variables
+    ; Reads values from config and updates global variables
     global
 
     local _line := "", _section := ""
@@ -309,7 +220,7 @@ ReadValues() {
         local _FileEncoding := A_FileEncoding
         FileEncoding, % "UTF-16"
 
-        Loop, Read, % INI
+        Loop, Read, % App.Config
         {
             _line := A_LoopReadLine
             if IsStr(_line, "[", 1) {
@@ -325,7 +236,7 @@ ReadValues() {
             case "global":
                 ; Settings UI can operate with global variables only
                 ; so we must assign global vars
-                if IsSet(_key)
+                if Last.HasKey(_key)
                     %_key% := _value
             case "app":
                 ; Internal data
@@ -352,11 +263,11 @@ ReadValues() {
 }
 
 OnExitWrite() {
-    global INI, FileDialogs, PinnedPaths, App
+    global FileDialogs, PinnedPaths, App
 
-    if !(_ini := FileOpen(INI, "rw", "UTF-16"))
+    if !(_ini := FileOpen(App.Config, "rw", "UTF-16"))
         return LogError("Unable to open config"
-                    , , GetFileError(INI, A_LastError, true))
+                    , , GetFileError(App.Config, A_LastError, true))
 
     ; Preserve all variables from Global section
     _isGlobal := false
@@ -467,6 +378,7 @@ ValidateKey(_paramName, ByRef sequence, _prefix := "", _state := "On", _function
         ; Register new hotkey
         Hotkey, % _prefix . _key, % _function, % _state
         hotkeys[_paramName] := _prefix . _key
+        sequence := _key
 
         return true
 
@@ -480,8 +392,8 @@ ValidateKey(_paramName, ByRef sequence, _prefix := "", _state := "On", _function
         _ex.extra   .= " `nBound to " _function "(), state = " _state
         LogException(_ex)
 
-        ; Return value from config
-        Last.%_paramName%
+        global Last
+        sequence := Last[_paramName]
         return false
     }
 }

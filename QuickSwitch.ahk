@@ -29,19 +29,20 @@ CoordMode, % "Menu", % "Screen"
 CoordMode, % "Mouse", % "Screen"
 FileEncoding, % "UTF-8"
 
-INI         := App.Name ".ini"  ; see Lib\Values.ahk for details about .ini
-ErrorsLog   := "Errors.log"     ; file for error dumps and tracing
-ErrorsCount := 0                ; track how many errors occurred in a short period of time
-IsDialogClosed := true          ; file dialog is active or (was) closed
-DialogProcess  := "Dummy"       ; owner of the file dialog
-DialogId       := 0             ; owner handle (window id)
-DialogAction   := 0             ; option tied to specific file dialog
-EditId         := 0             ; handle (control id) of the "Edit" control in the dialog
+App.Config     := App.Name ".ini"  ; see Lib\Values.ahk for details about config
+App.Log        := "Errors.log"     ; file for error dumps and tracing
+App.WriteToLog := true
+WriteToLog     := false            ; do not write to the file until metadata about the app is written
+ErrorsCount    := 0                ; track how many errors occurred in a short period of time
+IsDialogClosed := true             ; file dialog is active or (was) closed
+DialogProcess  := "Dummy"          ; owner of the file dialog
+DialogId       := 0                ; owner handle (window id)
+DialogAction   := 0                ; option tied to specific file dialog
+EditId         := 0                ; handle (control id) of the "Edit" control in the dialog
+PrevDialogId   := 0
+PrevDialogProcess := ""
 
 Last := {}
-Last.DialogId  := 0
-Last.DialogProcess := ""
-Last.DarkTheme := false
 
 PinnedPaths    := []
 FavoritePaths  := []
@@ -74,22 +75,26 @@ ClipboardPaths := []
 #Include <MenuFrontend>
 
 CloseOtherInstances()
-SetDefaultValues()
+SetDefaultLastValues()
+RestoreGlobalValues()
 
-if IsFile(INI) {
+; Force DarkTheme (if needed)
+DarkTheme := IsDarkTheme()
+
+if IsFile(App.Config) {
     ReadValues()
-    Last.AutoStartup  := AutoStartup
+    Last.AutoStartup  := AutoStartup  ; ignore AutoStartup
 } else {
     App.IsNewUser     := true
     GetMenuFont(MenuFont, MenuFontSize)
     
     Last.MenuFont     := App.SysMenuFont     := MenuFont
     Last.MenuFontSize := App.SysMenuFontSize := MenuFontSize
-    Last.AutoStartup  := false
+    Last.AutoStartup  := false  ; force AutoStartup
     WriteValues()
 }
 
-IsLogReady := InitLog()
+WriteToLog := App.WriteToLog && InitLog()
 InitTrayMenu()
 
 ValidateTrayIcon("MainIcon", MainIcon)
@@ -97,6 +102,7 @@ ValidateKey("PinKey",      PinKey,      "",   "Off",  "Dummy")
 ValidateKey("MainKey",     MainKey,     "",   "Off",  "ShowMenu")
 ValidateKey("EnforceKey",  EnforceKey,  "$",  "On",   "EnforceShowMenu")
 
+; Execution depends on global variables above
 InitAutoStartup()
 SetMenuDarkTheme()
 InitWelcomeMessage()
@@ -115,6 +121,8 @@ if ShowAfterRestart
     EnforceShowMenu()
 ;@Ahk2Exe-IgnoreEnd
 
+SnapshotGlobalValues()
+
 Loop {
     ; Wait for any "Open/Save as" file dialog
     WinWaitActive, % "ahk_class #32770"
@@ -122,12 +130,12 @@ Loop {
     try {
         DialogId := WinGetActive()
 
-        if FromSettings {
+        if IsFromSettings {
             GuiEscape()
         }
 
         SendEnter := Last.SendEnter
-        if (IsDialogClosed || DialogId != Last.DialogId) {
+        if (IsDialogClosed || DialogId != PrevDialogId) {
             if !IsFileDialog(DialogId, EditId, SendEnter) {
                 WinWaitNotActive, % "ahk_id " DialogId
                 continue
@@ -199,7 +207,7 @@ Loop {
         ValidateKey("MainKey", MainKey,, "On")
 
         if IsMenuReady() {
-            FromSettings := false
+            IsFromSettings := false
             ShowMenu()  ; halt main thread
         }
 
@@ -218,11 +226,11 @@ Loop {
     ValidateKey("MainKey", MainKey,, "Off")
 
     ; Clean-up paths from clipboard in the new process
-    if (Last.DialogProcess != DialogProcess && Last.DialogProcess)
+    if (PrevDialogProcess != DialogProcess && PrevDialogProcess)
         ClipboardPaths := []
 
-    Last.DialogProcess := DialogProcess
-    Last.DialogId  := DialogId
+    PrevDialogProcess := DialogProcess
+    PrevDialogId   := DialogId
     IsDialogClosed := !IsWindow(DialogId)
 
 }   ; End of main loop

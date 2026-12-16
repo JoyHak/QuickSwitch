@@ -179,7 +179,7 @@ ValidateFont(_paramName, ByRef font) {
         LogError("Font is not installed: '" font "'", _paramName)
         
         global Last
-        font := Last.%_paramName%
+        font := Last[_paramName]
         return false
     }
 

@@ -105,7 +105,7 @@ IsMenuReady() {
     global
     return ShowAlways && DialogAction != -1
         || ShowNoSwitch && DialogAction = 0
-        || ShowAfterSettings && FromSettings
+        || ShowAfterSettings && IsFromSettings
 }
 
 ToggleAutoSwitch() {

@@ -434,7 +434,7 @@ ValidateColor(_paramName, ByRef color) {
         LogError("Wrong color: '" color "'. Enter the HEX value", _paramName)
         
         global Last
-        color := Last.%_paramName%
+        color := Last[_paramName]
         return false
     }
 

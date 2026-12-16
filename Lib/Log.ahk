@@ -1,12 +1,9 @@
 /*
-LIBRARY MUST BE IMPORTED FIRST!
-
 Contains functions for displaying and dumping errors, tracing application execution.
 Any user notification functions should be placed here.
 All unexpected exceptions should passed to `LogException()` in the `catch {}` block.
-All expected exceptions should be passed to `LogError()` with a short friendly message, brief reason and technical details.
-
-"ErrorsLog" param must be a path to a write-accessible file (with any extension).
+All expected exceptions should be passed to `LogError()` with a short friendly message, 
+brief reason and technical details.
 */
 
 MsgWarn(_text) {
@@ -56,11 +53,10 @@ LogDebug(_text := ">") {
 }
 
 App.Version := ""
-IsLogReady := false
 
 LogException(_ex, _offset := 1, _silent := false) {
     ; Accepts Exception / any custom object with similar attributes
-    global ErrorsLog, ErrorsCount, IsLogReady, App
+    global ErrorsCount, App, WriteToLog
 
     ; Generate call stack
     _stack := ""
@@ -92,9 +88,9 @@ LogException(_ex, _offset := 1, _silent := false) {
     _title := App.Name ": " _what " error"
     
     _isSaved := false    
-    if IsLogReady {
+    if WriteToLog {
         try {
-            FileAppend, % _text, % ErrorsLog
+            FileAppend, % _text, % App.Log
             _isSaved := true
         }
     }    
@@ -111,16 +107,16 @@ LogException(_ex, _offset := 1, _silent := false) {
 }
 
 LogInfo(_msg, _silent := false) {
-    global ErrorsLog, IsLogReady, App
+    global App, WriteToLog
 
     FormatTime, _date,, % "dd.MM HH:mm:ss"
     _text  := _date "    " _msg "`n"
     _title := App.Name " log"
     
     _isSaved := false    
-    if IsLogReady {
+    if WriteToLog {
         try {
-            FileAppend, % _text, % ErrorsLog
+            FileAppend, % _text, % App.Log
             _isSaved := true
         } 
     }
@@ -139,15 +135,15 @@ LogInfo(_msg, _silent := false) {
 
 
 _LogInfo(_msg) {
-    global ErrorsLog
+    global App
     
     FormatTime, _date,, % "dd.MM HH:mm:ss"
-    FileAppend, % _date "    " _msg "`n", % ErrorsLog
+    FileAppend, % _date "    " _msg "`n", % App.Log
 }
 
 _LogHeader() {
     ; Header with information about OS and application
-    global ErrorsLog, AppSource, AppIssueTracker
+    global App, AppSource, AppIssueTracker
     NT_VERSION  := "HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion"
 
     _name    := A_OSType
@@ -171,27 +167,27 @@ _LogHeader() {
     Report about error: " AppIssueTracker "
     AHK " A_AhkVersion "
     " _name " " _version " | " _build " " _bitness " " _lang "
-    )", % ErrorsLog
+    )", % App.Log
 }
 
 _LogVersion(_enforce := false) {
-    global ErrorsLog, App
+    global App
 
     _version := A_ScriptName " x" (A_PtrSize * 8) " v" App.Build
     if (_enforce 
     || !App.HasKey("Version") 
     || _version != App.Version) {
-        FileAppend, % "`n`n" _version "`n`n", % ErrorsLog
+        FileAppend, % "`n`n" _version "`n`n", % App.Log
     }
     App.Version := _version
 }
 
 _ClearLog(_maxSizeKb := 7, _enforce := false) {
-    global ErrorsLog, KeepLargeErrorsLog
+    global App, KeepLargeErrorsLog
 
     _size := 0
     if !_enforce {
-        try FileGetSize, _size, % ErrorsLog, K
+        try FileGetSize, _size, % App.Log, K
         if (_size < _maxSizeKb)
             return ""
 
@@ -201,12 +197,12 @@ _ClearLog(_maxSizeKb := 7, _enforce := false) {
 
     _date := ""
     try {
-        FileGetTime, _date, % ErrorsLog, M
+        FileGetTime, _date, % App.Log, M
         FormatTime, _date, % _date, % "dd.MM HH:mm:ss"
     }
 
-    try FileRecycle, % ErrorsLog ".bak"
-    try FileMove, % ErrorsLog, % ErrorsLog ".bak", 1
+    try FileRecycle, % App.Log ".bak"
+    try FileMove, % App.Log, % App.Log ".bak", 1
     catch
         return ""
 
@@ -216,16 +212,16 @@ _ClearLog(_maxSizeKb := 7, _enforce := false) {
 }
 
 InitLog() {
-    global ErrorsLog
+    global App
 
     try {
         ; Clear the log
         _logClearedMsg := ""
-        if IsFile(ErrorsLog)
+        if IsFile(App.Log)
             _logClearedMsg := _ClearLog()
 
         ; Create log after cleanup / first launch
-        if !IsFile(ErrorsLog) {
+        if !IsFile(App.Log) {
             _LogHeader()
             _LogVersion(true)
         } else {
