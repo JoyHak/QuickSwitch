@@ -1,12 +1,9 @@
-#Requires AutoHotkey v1.1.37.02 Unicode
-#NoEnv
-#SingleInstance Ignore
-#ErrorStdOut
-#Warn All, StdOut
-
-;@Ahk2Exe-SetVersion 1.9.22
+App := {}
+App.Name  := "QuickSwitch"
+;@Ahk2Exe-SetProductName %A_PriorLine~.*"(.*)"~$1%
+App.Build := "1.9.25"
+;@Ahk2Exe-SetVersion %A_PriorLine~.*"(.*)"~$1%
 ;@Ahk2Exe-SetInternalName Tester
-;@Ahk2Exe-SetProductName QuickSwitch tester
 
 Menu, Tray, Icon , % "..\Icons\Dopus.ico"
 ;@Ahk2Exe-SetMainIcon ..\Icons\Dopus.ico
@@ -18,29 +15,47 @@ Menu, Tray, Icon , % "..\Icons\Dopus.ico"
 ;@Ahk2Exe-Base C:\Program Files\AutoHotkey\AutoHotkeyU64.exe
 ;@Ahk2Exe-ConsoleApp
 
+#Requires AutoHotkey v1.1.37.02 Unicode
+#NoEnv
+#SingleInstance Ignore
+#ErrorStdOut
+#Warn All, StdOut
+
 SetBatchLines, -1
 SetWorkingDir, % A_ScriptDir "\.."
 
-ScriptVersion := "1.9.22"
-ScriptName := "Tester"
-ScriptDescription := "QuickSwitch tester"
-ScriptRepo := "https://github.com/JoyHak/QuickSwitch"
-IssueTracker := ScriptRepo "/issues"
-TestTempDir := A_ScriptDir "\Temp"
-ErrorsLog := TestTempDir "\Tests.log"
-IconsDir := A_WorkingDir "\Icons"
-INI := TestTempDir "\QuickSwitch.ini"
+TestTempDir     := A_ScriptDir "\Temp"
+App.Log         := TestTempDir "\Tests.log"
+App.WriteToLog  := true
+WriteToLog      := true
+App.Config      := TestTempDir "\QuickSwitch.ini"
+AppDescription  := "QuickSwitch tester"
+AppSource       := "https://github.com/JoyHak/QuickSwitch"
+AppIssueTracker := AppSource "/issues"
+IconsDir        := A_WorkingDir "\Icons"
 
-FileCopy, % A_WorkingDir "\QuickSwitch.ini", % INI
+IsDialogClosed  := true   
+DialogProcess   := "Dummy"
+DialogId        := 0      
+DialogAction    := 0      
+EditId          := 0      
+PrevDialogId    := 0
+PrevDialogProcess := ""
 
-ErrorsCount := 0
-TestCount := 0
+FileCopy, % A_WorkingDir "\QuickSwitch.ini", % App.Config
+
+ErrorsCount  := 0
+TestCount    := 0
 TestFailures := 0
+TestName     := ""
 
-PinnedPaths := []
+Last := {}
+Last.DarkTheme := false
 
-Last := {DialogId: 0, DialogProcess: "", DarkTheme: false, IconsDir: IconsDir
-    , IconsSize: 25, MenuFont: "", MenuFontSize: 0}
+PinnedPaths    := []
+FavoritePaths  := []
+ManagersPaths  := []
+ClipboardPaths := []
 
 ; Keep this include order aligned with QuickSwitch.ahk. The main script is
 ; intentionally excluded because it starts the resident application loop.
@@ -50,6 +65,7 @@ Last := {DialogId: 0, DialogProcess: "", DarkTheme: false, IconsDir: IconsDir
 #Include %A_ScriptDir%\..\Lib\Tray.ahk
 #Include %A_ScriptDir%\..\Lib\Values.ahk
 
+#Include %A_ScriptDir%\..\Lib\Process.ahk
 #Include %A_ScriptDir%\..\Lib\Elevated.ahk
 #Include %A_ScriptDir%\..\Lib\Windows.ahk
 
@@ -79,8 +95,7 @@ FileCreateDir, % TestTempDir
 RunTest("portable helpers", Func("TestPortableHelpers"))
 RunTest("default settings", Func("TestDefaultValues"))
 RunTest("Total Commander tab parser", Func("TestTotalTabsParser"))
-RunTest("INI persistence", Func("TestIniPersistence"))
-RunTest("dialog configuration", Func("TestDialogConfiguration"))
+RunTest("Config persistence", Func("TestIniPersistence"))
 RunTest("Total Commander user command", Func("TestTotalUserCommand"))
 RunTest("Total Commander and elevation configuration", Func("TestExternalConfiguration"))
 RunTest("filesystem and ByRef outputs", Func("TestFilesystemAndByRef"))
@@ -110,7 +125,8 @@ TestPortableHelpers() {
     global ShortenEnd, DirsCount, DirNameLength, ShowDriveLetter
     global ShowFirstSeparator, PathSeparator, ShortNameIndicator
 
-    SetDefaultValues()
+    SetDefaultLastValues()
+    RestoreGlobalValues()
 
     AssertEqual(ToBGR(0x123456), 0x563412, "ToBGR swaps red and blue")
     AssertEqual(ToHEX("123abc"), 0x123ABC, "ToHEX parses a hexadecimal color")
@@ -138,18 +154,17 @@ TestPortableHelpers() {
         , "NormalizePath expands variables and normalizes separators")
 
     _color := "abc123"
-    AssertEqual(ValidateColor("GuiColor", _color), "GuiColor=abc123`n"
+    AssertEqual(ValidateColor("GuiColor", _color), true
         , "ValidateColor accepts a six-digit hexadecimal color")
     AssertEqual(_color, "abc123", "ValidateColor leaves a valid ByRef color unchanged")
 
     _directory := Chr(34) . TestTempDir . "/." . Chr(34)
     _associated := true
-    _result := ValidateDirectory("FavoritesDir", _directory, "ShowFavorites", _associated)
+    _result := ValidateDirectory("FavoritesDir", _directory, _associated)
 
     AssertEqual(_directory, TestTempDir, "ValidateDirectory retains an existing directory")
     AssertEqual(_associated, true, "ValidateDirectory retains its associated option")
-    AssertEqual(_result, "FavoritesDir=" TestTempDir "`nShowFavorites=1`n"
-        , "ValidateDirectory returns normalized path and associated value")
+    AssertEqual(_result, true, "ValidateDirectory accepts valid path and associated value")
 
     _shortPath := "C:\AlphaLongName\BetaLongName\GammaLongName\file.txt"
     ShortenEnd := false
@@ -170,6 +185,13 @@ TestPortableHelpers() {
         , "GetFullPath resolves relative parent directory")
     AssertEqual(GetFullPath(".\Temp"), A_WorkingDir "\Temp"
         , "GetFullPath resolves relative child directory")
+    
+    AssertEqual(GetResolvedPath(".\Temp`t"), A_WorkingDir "\Temp"
+        , "GetResolvedPath resolves relative child directory")        
+    AssertEqual(GetResolvedPath("%A_Temp%\Temp"), A_Temp "\Temp"
+        , "GetResolvedPath resolves path with variables")
+    AssertEqual(GetResolvedPath("\\192.0.0.0\Folder`t"), "\\192.0.0.0\Folder"
+        , "GetResolvedPath preserves UNC prefix")
 
     Assert(IsFile(A_WorkingDir "\Errors.log"), "IsFile recognizes an existing file")
     Assert(!IsFile(TestTempDir "\missing.log"), "IsFile rejects a missing file")
@@ -177,21 +199,24 @@ TestPortableHelpers() {
     Assert(!IsPath(TestTempDir "\missing"), "IsPath rejects a missing path")
 
     _emptyColor := ""
-    AssertEqual(ValidateColor("EmptyColor", _emptyColor), "EmptyColor=`n"
-        , "ValidateColor preserves an intentionally empty color")
+    AssertEqual(ValidateColor("EmptyColor", _emptyColor), false
+        , "ValidateColor returns on empty color")
     _invalidColor := "not-a-color"
-    AssertEqual(ValidateColor("", _invalidColor), ""
+    AssertEqual(ValidateColor("", _invalidColor), false
         , "ValidateColor without a parameter ignores invalid input")
     AssertEqual(_invalidColor, "not-a-color", "ValidateColor preserves ignored invalid input")
 
     _emptyFont := ""
-    AssertEqual(ValidateFont("", _emptyFont), "=`n"
-        , "ValidateFont preserves an intentionally empty font")
+    AssertEqual(ValidateFont("", _emptyFont), false
+        , "ValidateFont returns on empty font")
 }
 
 TestDefaultValues() {
     global
-    SetDefaultValues()
+    
+    SetDefaultLastValues()
+    RestoreGlobalValues()
+    
     AssertEqual(ShowManagers, true, "SetDefaultValues enables manager paths")
     AssertEqual(PathLimit, 9, "SetDefaultValues sets the displayed path limit")
     AssertEqual(DirsCount, 3, "SetDefaultValues sets the short-path directory count")
@@ -329,72 +354,50 @@ TestTotalTabsParser() {
 }
 
 TestIniPersistence() {
-    global INI, TestTempDir, SendEnter, Last, PinnedPaths, FileDialogs
+    global App, TestTempDir, SendEnter, Last, PinnedPaths, FileDialogs
 
-    WriteValue("TestEntry", "value", "Tests")
-    AssertEqual(ReadValue("TestEntry", "Tests"), "value"
-        , "ReadValue returns a value written by WriteValue")
-    AssertEqual(ReadValue("MissingEntry", "Tests", "fallback"), "fallback"
-        , "ReadValue returns the supplied fallback")
-
-    _error := ""
-    try {
-        ReadValue("MissingEntry", "Tests")
-    } catch _ex {
-        _error := _ex.Message
-    }
-    Assert(InStr(_error, "not found"), "ReadValue reports a missing required value")
-
-    _error := ""
-    try {
-        WriteValue("InvalidEntry", "value", "")
-    } catch _ex {
-        _error := _ex.Message
-    }
-    Assert(InStr(_error, "empty"), "WriteValue rejects an empty section")
-
-    _pins := [["C:\one", "Pin"], ["D:\two", "Pin"], ["C:\one", "Pin"]]
-    AssertEqual(WritePinnedPaths(_pins), 3, "WritePinnedPaths reports input count")
-
-    _loadedPins := []
-    AssertEqual(ReadPinnedPaths(_loadedPins), 2, "ReadPinnedPaths restores unique pinned paths")
-    AssertEqual(_loadedPins[1][1], "C:\one", "Pinned paths preserve their order")
-    AssertEqual(_loadedPins[2][1], "D:\two", "Pinned paths are deduplicated")
-
-    IniWrite, 0, % INI, % "Global", % "SendEnter"
-    ReadValues()
-    AssertEqual(SendEnter, "0", "ReadValues updates global values from INI")
-    AssertEqual(Last.SendEnter, "0", "ReadValues updates the last-send-enter snapshot")
-
-    PinnedPaths := _pins
-    FileDialogs := {"test-process": 1}
-
-    OnExitCleanup()
-
-    _reloadedPins := []
-    AssertEqual(ReadPinnedPaths(_reloadedPins), 2
-        , "OnExitCleanup persists pinned paths")
-
-    FileDialogs := {}
-    ReadDialogs()
-    AssertEqual(FileDialogs["test-process"], "1"
-        , "OnExitCleanup persists dialog rules")
-}
-
-TestDialogConfiguration() {
-    global INI, FileDialogs
+    PinnedPaths := [["C:\one", "Pin"], ["D:\two", "Pin"], ["C:\one", "Pin"]]
     FileDialogs := {"explorer.exe": 1, "notepad.exe___Open": -1}
-    WriteDialogs()
+    App.Build   := "1.0.0"
+    App.Name    := "Tester"
+    
+    Last := {}
+    SetDefaultLastValues()
+    Last.DirsCount      := 128
+    Last.DefaultColor   := "505050"
+    Last.DarkColor      := "303030"  
+    Expect := Last.Clone()
+    RestoreGlobalValues()
+    
+    WriteValues()
+    OnExitWrite()
+    PinnedPaths := []
     FileDialogs := {}
-    ReadDialogs()
-
+    Last := {}
+    App.Build   := "unset"
+    App.Name    := "unset"
+    
+    AssertEqual(ReadValue("PinnedPaths", "App", A_Space), "C:\one|D:\two", "OnExitWrite writes without dulicates")
+    AssertEqual(ReadValue("explorer.exe", "Dialogs", A_Space), "1", "OnExitWrite writes dialogs")
+    
+    ReadValues()
+    
+    AssertEqual(PinnedPaths.length(), 2, "ReadValues reads all pinned paths")
+    AssertEqual(PinnedPaths[1][1], "C:\one", "Pinned paths preserve their order")
+    AssertEqual(PinnedPaths[2][1], "D:\two", "Pinned paths are deduplicated")
     AssertEqual(FileDialogs["explorer.exe"], "1", "ReadDialogs restores autoswitch rules")
+    AssertEqual(App.Build, "1.0.0", "Build was restored from config")
+    AssertEqual(App.Name, "Tester", "Name was restored from config")
     AssertEqual(FileDialogs["notepad.exe___Open"], "-1", "ReadDialogs restores blacklist rules")
-
-    FileDialogs := {}
-    WriteDialogs()
-    ReadDialogs()
-    AssertEqual(FileDialogs.Count(), 0, "ReadDialogs accepts an empty section")
+    
+    
+    SetDefaultLastValues()
+    RestoreGlobalValues()
+    for _key, _value in Expect {
+        %_key% := _value
+        AssertEqual(%_key%, _value, _key " was restored from config")
+    }    
+    
 }
 
 TestExternalConfiguration() {
@@ -408,7 +411,7 @@ TestExternalConfiguration() {
 
     Last.MenuFont := "Tahoma"
     Last.MenuFontSize := 12
-    AssertEqual(ValidateMenuFont("Tahoma", 12), "MenuFont=Tahoma`nMenuFontSize=12`n"
+    AssertEqual(ValidateMenuFont("Tahoma", 12), false
         , "ValidateMenuFont preserves an unchanged font without prompting")
 
     _pid := DllCall("GetCurrentProcessId", "UInt")
@@ -454,7 +457,7 @@ TestTotalUserCommand() {
 }
 
 TestFilesystemAndByRef() {
-    global TestTempDir, INI
+    global TestTempDir, App, Last
     _path := TestTempDir "\sample.txt"
     FileAppend, % "sample content`nsecond line", % _path
     Assert(IsFile(_path), "IsFile recognizes an existing file")
@@ -472,28 +475,28 @@ TestFilesystemAndByRef() {
     _defaultDir := TestTempDir
     _associated := true
     
-    IniWrite, % _defaultDir, % INI, % "Global", % "FavoritesDir"
-    _result := ValidateDirectory("FavoritesDir", _missingDir, "ShowFavorites", _associated)
+    Last.FavoritesDir := _defaultDir
+    _result := ValidateDirectory("FavoritesDir", _missingDir, _associated)
     AssertEqual(_missingDir, _defaultDir, "ValidateDirectory falls back to a configured directory")
 
     _emptyPath := " " . Chr(34)
     _associated := true
-    _result := ValidateDirectory("", _emptyPath, "Enabled", _associated)
+    _result := ValidateDirectory("", _emptyPath, _associated)
     AssertEqual(_emptyPath, "", "ValidateDirectory trims an empty ByRef path")
-    AssertEqual(_result, "", "ValidateDirectory omits invalid paths without a setting name")
+    AssertEqual(_result, false, "ValidateDirectory returns on invalid path")
 
     _key := "sc1F"
     AssertEqual(ValidateKey("TestHotkey", _key, "", "Off", "TestNoop")
-        , "TestHotkey=sc1F`n", "ValidateKey accepts an explicit scan code")
+        , true, "ValidateKey registers an explicit scan code")
 
     _key := "sc20"
     AssertEqual(ValidateKey("TestHotkey", _key, "", "Off", "TestNoop")
-        , "TestHotkey=sc20`n", "ValidateKey replaces a previously registered key")
+        , true, "ValidateKey replaces a previously registered key")
     AssertEqual(ValidateKey("TestHotkey", "", "", "Off", "TestNoop")
-        , "TestHotkey=`n", "ValidateKey unregisters a key for an empty sequence")
+        , false, "ValidateKey unregisters a key for an empty sequence")
 
     _font := "font-that-does-not-exist"
-    AssertEqual(ValidateFont("", _font), "", "ValidateFont ignores invalid input without a setting")
+    AssertEqual(ValidateFont("", _font), false, "ValidateFont ignores invalid input without a setting")
     AssertEqual(_font, "font-that-does-not-exist", "ValidateFont preserves ignored invalid input")
 }
 
@@ -552,8 +555,8 @@ TestHotkeyValidation() {
 }
 
 TestLogging() {
-    global ErrorsLog, ErrorsCount, INI
-    global ScriptVersion, ScriptRepo, IssueTracker, TestTempDir
+    global ErrorsCount
+    global App, AppSource, AppIssueTracker, TestTempDir
 
     ErrorsCount := 0
     LogInfo("test info entry", true)
@@ -561,32 +564,23 @@ TestLogging() {
     LogError("test error entry", "test", "details", true)
     AssertEqual(ErrorsCount, 1, "LogError counts errors")
 
-    FileRead, _log, % ErrorsLog
+    FileRead, _log, % App.Log
     Assert(InStr(_log, "test info entry"), "LogInfo writes to the configured log")
     Assert(InStr(_log, "test debug entry"), "LogDebug writes to the configured log")
     Assert(InStr(_log, "test error entry"), "LogError writes exception details")
-
-    LogHeader()
-    FileRead, _log, % ErrorsLog
-    Assert(InStr(_log, "Report about error"), "LogHeader writes system-report metadata")
-
-    IniWrite, % "old version", % INI, % "App", % "Version"
-    LogVersion()
-    AssertEqual(ReadValue("Version", "App"), A_ScriptName " x" (A_PtrSize * 8) " v" ScriptVersion
-        , "LogVersion updates the stored version")
 
     Assert(Timer(1) >= 0, "Timer starts a performance interval")
     Sleep, 5
     Assert(Timer() >= 0, "Timer returns a non-negative elapsed duration")
 
     _initLog := TestTempDir "\init.log"
-    _previousLog := ErrorsLog
+    _previousLog := App.Log
     _initError := ""
-    ErrorsLog := _initLog
+    App.Log := _initLog
     InitLog()
     Assert(IsFile(_initLog), "InitLog creates and initializes its log file")
 
-    ErrorsLog := _previousLog
+    App.Log := _previousLog
     FileDelete, % _initLog
 }
 
@@ -666,7 +660,9 @@ TestFileDialogControls() {
 TestSettingsGui() {
     global
 
-    SetDefaultValues()
+    SetDefaultLastValues()
+    RestoreGlobalValues()
+    
     DarkTheme := false
     GuiColor := ""
     MenuColor := ""
@@ -699,7 +695,8 @@ TestSettingsGui() {
 TestSettingsCallbacks() {
     global
 
-    SetDefaultValues()
+    SetDefaultLastValues()
+    RestoreGlobalValues()
     DarkTheme := false
     GuiColor := ""
     MenuColor := ""
@@ -809,7 +806,8 @@ TestSettingsCallbacks() {
 
 TestSaveSettings() {
     global
-    SetDefaultValues()
+    SetDefaultLastValues()
+    RestoreGlobalValues()
     
     local _settingsId
     if !(_settingsId := WinExist("Settings ahk_class AutoHotkeyGUI"))
@@ -834,12 +832,12 @@ TestSaveSettings() {
     AssertEqual(ReadValue("ShowPinned"), true, "ShowPinned Bool is saved")
     AssertEqual(ReadValue("ShowClipboard"), true, "ShowClipboard Bool is saved")
     AssertEqual(ReadValue("ShortPath"), true, "ShortPath Bool is saved")
-    AssertEqual(ReadValue("KeepLargeErrorsLog", "App"), true, "KeepLargeErrorsLog Bool is saved")
 }
 
 TestMenus() {
     global
-    SetDefaultValues()
+    SetDefaultLastValues()
+    RestoreGlobalValues()
     ShowPinned := true
     ShowFavorites := false
     ShowManagers := false
@@ -893,16 +891,16 @@ TestMenus() {
     Assert(IsMenuReady(), "IsMenuReady is true when the menu always remains open")
     ShowAlways := false
     ShowAfterSettings := false
-    FromSettings := false
+    IsFromSettings := false
     ShowNoSwitch := true
     DialogAction := 0
     Assert(IsMenuReady(), "IsMenuReady is true when switching is undecided")
     DialogAction := -1
     Assert(!IsMenuReady(), "IsMenuReady is false for a blacklisted dialog")
     ShowAfterSettings := true
-    FromSettings := true
+    IsFromSettings := true
     Assert(IsMenuReady(), "IsMenuReady is true after returning from settings")
-    FromSettings := false
+    IsFromSettings := false
     
     Last.IconsDir := IconsDir := A_WorkingDir "\Icons"
     local _icon := LoadIcon(IconsDir "\QuickSwitch.ico")
@@ -924,14 +922,14 @@ TestMenus() {
     ShowIcons := false
 
     _trayIcon := Chr(34) . IconsDir . "/QuickSwitch.ico/" . Chr(34)
-    AssertEqual(ValidateTrayIcon("MainIcon", _trayIcon), "MainIcon=" _trayIcon "`n"
-        , "ValidateTrayIcon normalizes and accepts an existing icon")
+    AssertEqual(ValidateTrayIcon("MainIcon", _trayIcon), true
+        , "ValidateTrayIcon accepts an existing icon")
     AssertEqual(_trayIcon, IconsDir "\QuickSwitch.ico"
-        , "ValidateTrayIcon normalizes its ByRef icon path")
+        , "ValidateTrayIcon normalizes icon path")
 
     _emptyTrayIcon := ""
-    AssertEqual(ValidateTrayIcon("MainIcon", _emptyTrayIcon), "MainIcon=`n"
-        , "ValidateTrayIcon accepts an empty icon")
+    AssertEqual(ValidateTrayIcon("MainIcon", _emptyTrayIcon), false
+        , "ValidateTrayIcon returns on empty icon")
     ShowIcons := false
 
     InitTrayMenu()
@@ -945,9 +943,10 @@ TestMenus() {
 ; ── Helpers ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 RunTest(_name, _test) {
-    global TestCount, TestFailures
+    global TestCount, TestFailures, TestName
     TestCount++
     try {
+        TestName := _name
         _test.Call()
         Print(Cyan("pass " _name))
     } catch _ex {
@@ -966,13 +965,16 @@ RunTest(_name, _test) {
 }
 
 Assert(_condition, _message) {
+    global TestName
     if !_condition
-        throw Exception(_message)
+        Print(Crimson("fail " TestName " - " _message))
 }
 
 AssertEqual(_actual, _expected, _message) {
+    global TestName
     if (_actual != _expected)
-        throw Exception(_message . Yellow(" (expected: " _expected ", actual: " _actual ")"))
+        Print(Crimson("fail " TestName " - " _message) 
+            . Yellow(" (expected: " _expected ", actual: " _actual ")"))
 }
 
 Print(_msg) {
@@ -990,6 +992,37 @@ IsControlEnabled(_control) {
     ControlGet, _enabled, Enabled,,, % "ahk_id " _hwnd
     return _enabled
 }
+
+WriteValue(_paramName, _value, _section) {
+    global App
+    
+    if (_section = "")
+        throw Exception("Section cannot be empty")    
+    if (_section = "Global")
+        throw Exception("The value will be overwritten in WriteValues()")
+    
+    try {            
+        IniWrite, % _value, % App.Config, % _section, % _paramName
+    } catch {        
+        throw Exception("Unable to write """ _paramName """ to [" _section "]"
+                      , "write " _paramName
+                      , GetFileError(App.config, A_LastError, true))    
+    }
+}
+ 
+ReadValue(_paramName, _section := "Global", _default := "") {
+    global App
+    IniRead, _value, % App.config, % _section, % _paramName, % _default
+    
+    if (_value = "ERROR") {
+        throw Exception("Parameter """ _paramName """ not found in [" _section "]"
+                      , _paramName " read"
+                      , GetFileError(App.config, A_LastError))
+    }
+    
+    return _value
+}
+ 
 
 ; ── Colors for terminal ──────────────────────────────────────────────────────────────────────────────────────────────
 

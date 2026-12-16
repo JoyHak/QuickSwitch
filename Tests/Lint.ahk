@@ -5,7 +5,7 @@
 #ErrorStdOut
 #Warn All, StdOut
 
-;@Ahk2Exe-SetVersion 1.9.22
+;@Ahk2Exe-SetVersion 1.9.25
 ;@Ahk2Exe-SetInternalName Linter
 ;@Ahk2Exe-SetProductName QuickSwitch linter
 ;@Ahk2Exe-SetMainIcon ..\Icons\Bug.ico
@@ -91,6 +91,9 @@ Main() {
     ; in different files do not depend on file order.
     
     for library in files {
+        if InStr(library, "Tests\")
+            continue
+        
         source := FileRead(library, "UTF-8")
         if RegExMatch(source, "im)^\s*#Requires\s+AutoHotkey\s+v2(?:\.|\s|$)")
             continue
@@ -175,6 +178,8 @@ Main() {
                     current["globalAll"] := true
                 else
                     AddDeclarationNames(current["globals"], decl[1])
+            } else if RegExMatch(code, "^\s*Last\.(.+)\s*:=", &decl) {
+                AddDeclarationNames(current["globals"], decl[1])
             } else if RegExMatch(code, "^\s*(?:local|static)\s+(.+)$", &decl) {
                 AddDeclarationNames(current["locals"], decl[1])
             }
