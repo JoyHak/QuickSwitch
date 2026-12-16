@@ -22,6 +22,7 @@ DeleteFavorites := false
 DeleteClipboard := false
 DeleteKeys      := false
 NukeSettings    := false
+ConfigTimestamp := ""
 
 _Or(a, b) {
     ; Can be replaced with (a || b) in v2
@@ -201,6 +202,7 @@ WriteValues() {
 
     try {
         IniWrite, % Trim(_values, "`r`n"), % App.Config, % "Global"
+        FileGetTime, ConfigTimestamp, % App.Config, M
     } catch {
         LogError("Please create config with UTF-16 LE BOM encoding manually: '" App.Config "'"
                , "config"
@@ -260,11 +262,34 @@ ReadValues() {
          }
     }
     App.Delete("PinnedPaths")
+    FileGetTime, ConfigTimestamp, % App.Config, M
 }
 
 OnExitWrite() {
-    global FileDialogs, PinnedPaths, App
-
+    global App, ConfigTimestamp
+    global FileDialogs, PinnedPaths
+    
+    ; Close the MsgBox about waiting for other 
+    ; instance to close if it appears
+    _close := false
+    _write := true
+    
+    FileGetTime, _time, % App.Config, M
+    if (_time && ConfigTimestamp 
+     && _time != ConfigTimestamp) {
+        _close := true
+        _write := MsgWarn("
+        (LTrim
+        Do you want to write new values from " App.Name "?`n
+        You manually changed the config and your values will be overwritten.
+        )")
+    }
+    
+    if _close
+        CloseMsgBoxes()
+    if !_write
+        return
+    
     if !(_ini := FileOpen(App.Config, "rw", "UTF-16"))
         return LogError("Unable to open config"
                     , , GetFileError(App.Config, A_LastError, true))
