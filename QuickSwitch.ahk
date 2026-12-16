@@ -29,9 +29,19 @@ CoordMode, % "Menu", % "Screen"
 CoordMode, % "Mouse", % "Screen"
 FileEncoding, % "UTF-8"
 
-INI         := App.Name ".ini"     ; see Lib\Values.ahk for details about .ini
-ErrorsLog   := "Errors.log"          ; file for error dumps and tracing
-ErrorsCount := 0                     ; track how many errors occurred in a short period of time
+INI         := App.Name ".ini"  ; see Lib\Values.ahk for details about .ini
+ErrorsLog   := "Errors.log"     ; file for error dumps and tracing
+ErrorsCount := 0                ; track how many errors occurred in a short period of time
+IsDialogClosed := true          ; file dialog is active or (was) closed
+DialogProcess  := "Dummy"       ; owner of the file dialog
+DialogId       := 0             ; owner handle (window id)
+DialogAction   := 0             ; option tied to specific file dialog
+EditId         := 0             ; handle (control id) of the "Edit" control in the dialog
+
+Last := {}
+Last.DialogId  := 0
+Last.DialogProcess := ""
+Last.DarkTheme := false
 
 PinnedPaths    := []
 FavoritePaths  := []

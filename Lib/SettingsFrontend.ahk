@@ -77,13 +77,6 @@ ShowSettings() {
     Gui, Add, UpDown,       Range1-9999                     vPathLimit,                                             %PathLimit%
 
     Gui, Tab, 2 ;────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-
-    ; Preserve this values
-    Last.DarkTheme    := DarkTheme
-    Last.MenuFont     := MenuFont
-    Last.MenuFontSize := MenuFontSize
-    Last.IconsDir     := IconsDir
-    Last.IconsSize    := IconsSize    
     
     Gui, Add, CheckBox,     x%MarginX% y+8  gSetSettingsInputColors vDarkTheme    checked%DarkTheme%,               Apply &dark theme
     Gui, Add, Text,         y+%MarginH%                                           Section,                          &Menu color (HEX)
@@ -154,7 +147,6 @@ ShowSettings() {
 
     Gui, Tab, 4 ;────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
     
-    Last.AutoStartup := AutoStartup
     Gui, Add, CheckBox,                                     vAutoStartup          checked%AutoStartup%,             Launch at &system startup
 
     Gui, Add, Text,         y+%MarginH%                                           Section,                          &Pin path (hold && click)

@@ -23,40 +23,35 @@ InitTrayMenu() {
 
 ValidateTrayIcon(_paramName, ByRef icon) {
     /*
-    If the file exists, changes the tray icon and returns "paramName=icon".
-    If icon path is incorrect, reads it from INI
+    Resolves variables in the icon and filters it.
+    Returns true if the resolved path exists.
     */
-
-    icon := Trim(icon, " `t'""")
-    icon := RTrim(icon, "\/.")
-    icon := StrReplace(icon, "/" , "\")
-    icon := ExpandVariables(icon)
-
+    
+    icon := GetResolvedPath(icon)
     if !icon {
         Menu, % "Tray", % "Icon", *
-        return _paramName "=`n"
+        return false
     }
 
     try {
         Menu, % "Tray", % "Icon", % LoadIcon(icon), , 1
-        return _paramName "=" icon "`n"
+        return true
     }
 
     if !_paramName
-        return ""
+        return false
 
     LogError("Icon '" icon "' not found", "tray icon", "Specify the full path to the file")
-
-    _default := ReadValue(_paramName, , A_Space)
-    icon := _default
-    return _paramName "=" _default "`n"
+    
+    global Last
+    icon := Last.%_paramName%
+    return false
 }
 
 AddTrayItem(_title, _function, _icon, _options := "") {
     global ShowIcons, IconsSize
 
     Menu, % "Tray", % "Add", % _title, % _function, % _options
-
     if ShowIcons {
         try Menu, % "Tray", % "Icon", % _title, % CreateIcon(_icon),, % IconsSize
     }
