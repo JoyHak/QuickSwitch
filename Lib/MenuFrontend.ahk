@@ -228,11 +228,11 @@ ShowMenu(_posX := "", _posY := "") {
 ;─────────────────────────────────────────────────────────────────────────────
     /*
     Rafaello: to prevent the Menu from stuck on the screen (issue #88),
-    we must first activate the hidden (main) script window by its handle (A_ScriptHwnd):
+    we must first activate the hidden (main) app window by its handle (A_ScriptHwnd):
     https://github.com/AutoHotkey/AutoHotkey/blob/16ea5db9247812593c53bbb0444422524cf1a1df/source/script_menu.cpp#L1389
     https://github.com/AutoHotkey/AutoHotkey/blob/16ea5db9247812593c53bbb0444422524cf1a1df/source/script_menu.cpp#L1429
 
-    In rare cases, script window will suddenly appear in the middle of the screen, closing the file dialog.
+    In rare cases, app window will suddenly appear in the middle of the screen, closing the file dialog.
     This occurs inside WinActivate() after WinShow() call if IsIconic() is `true`:
     https://github.com/AutoHotkey/AutoHotkey/blob/16ea5db9247812593c53bbb0444422524cf1a1df/source/window.cpp#L182
     To prevent this we must use different approach, see SetForegroundWindow() in Lib\Windows.ahk
@@ -289,7 +289,7 @@ ShowMenu(_posX := "", _posY := "") {
         , "Ptr", _menuId
         , "Uint", 0x100  ; TPM_LEFTALIGN | TPM_LEFTBUTTON | TPM_RETURNCMD
         , "int", _posX, "int", _posY
-        , "Ptr", A_ScriptHwnd  ; handle to the activated script window that will own the Menu
+        , "Ptr", A_ScriptHwnd  ; handle to the activated app window that will own the Menu
         , "Ptr", 0)
 
     DllCall("KillTimer",  "Ptr", A_ScriptHwnd, "Ptr", _timerId)

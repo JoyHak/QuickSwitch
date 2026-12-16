@@ -2,7 +2,7 @@ ElevatedApps := {updated: false}
 
 AddElevatedName(ByRef processId) {
     ; Updates the dictionary by "processId" key.
-    ; Returns true if script isn't elevated and value is added
+    ; Returns true if app isn't elevated and value is added.
     global ElevatedApps
 
     if (A_IsAdmin || ElevatedApps.hasKey(processId))
@@ -17,7 +17,7 @@ AddElevatedName(ByRef processId) {
 LogElevatedNames(_silent := false) {
     ; Logs elevated processes names.
     ; Non-existing processes are deleted
-    global ElevatedApps, ScriptName
+    global ElevatedApps, App
 
     if !(ElevatedApps.updated)
         return ""
@@ -46,11 +46,11 @@ LogElevatedNames(_silent := false) {
     LogError("
      (LTrim
        Unable to get paths from " _names "
-       Run this apps as non-admin or run " ScriptName " as admin | with UI access
+       Run this apps as non-admin or run " App.Name " as admin | with UI access
      )"
     , "admin permission", , _silent)
     
-    if MsgWarn("Unable to get paths from " _names "`n`nRestart " ScriptName " as admin?")
+    if MsgWarn("Unable to get paths from " _names "`n`nRestart " App.Name " as admin?")
         return Restart(, true)
 
     return _names

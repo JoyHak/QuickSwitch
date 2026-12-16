@@ -6,17 +6,18 @@ Dummy() {
 
 SwitchPath(ByRef path, _fromMenu := "") {
     global
-
+    
+    static selectPathAttempts := 3
     local _ex, _processId, _activeId, _log := "", _windowsIds := ""
     
-    loop % SelectPathAttempts {
+    loop % selectPathAttempts {
         try {
             if FillDialog(EditId, path, SendEnter)
                 return true
         } catch _ex {
             ; See CreateMenu()
             _activeId := WinGetActive()
-            _windowsIds := "script: " Abs(A_ScriptHwnd) ", dialog: " Abs(DialogId) ", active: " Abs(_activeId)
+            _windowsIds := "app: " Abs(A_ScriptHwnd) ", dialog: " Abs(DialogId) ", active: " Abs(_activeId)
                          . "`nedit field: " Abs(EditId) ", SendEnter: " SendEnter
             
             if (_activeId != A_ScriptHwnd) {
@@ -26,7 +27,7 @@ SwitchPath(ByRef path, _fromMenu := "") {
                               , _log, true)
             }
         
-            if (A_Index = SelectPathAttempts)
+            if (A_Index = selectPathAttempts)
                 _log := _ex.what " " _ex.message " " _ex.extra "`n" _windowsIds
         }
     }

@@ -141,14 +141,14 @@ RestartApp() {
 ;@Ahk2Exe-IgnoreEnd
 
 InitAutoStartup() {
-    global Last, AutoStartup, ScriptName
+    global Last, App, AutoStartup
 
     if (Last.AutoStartup = AutoStartup) {
         return
     }
 
     try {
-        _link := A_Startup "\" ScriptName ".lnk"
+        _link := A_Startup "\" App.Name ".lnk"
 
         if AutoStartup {
             FileCreateShortcut, % A_ScriptFullPath, % _link, % A_ScriptDir
@@ -163,7 +163,7 @@ InitAutoStartup() {
 }
 
 CloseOtherInstances(_timeoutSec := 3) {
-    global ScriptName
+    global App
     
     try {
         _DetectHiddenWindows := A_DetectHiddenWindows
@@ -175,7 +175,7 @@ CloseOtherInstances(_timeoutSec := 3) {
         SetTitleMatchMode   % "RegEx"
         
         _windows := []
-        WinGet, _winIdList, % "list", % "U)\b" ScriptName "[\w\.\-]*\.(exe|ahk)\b ahk_class AutoHotkey"
+        WinGet, _winIdList, % "list", % "U)\b" App.Name "[\w\.\-]*\.(exe|ahk)\b ahk_class AutoHotkey"
         Loop, % _winIdList {
             _winId := _winIdList%A_Index%
             if (_winId != A_ScriptHwnd)
@@ -187,7 +187,7 @@ CloseOtherInstances(_timeoutSec := 3) {
         
         MsgBox, % (3 + 48 + 262144),, % "
         (LTrim
-        Close other " ScriptName " instances to avoid conflicts?
+        Close other " App.Name " instances to avoid conflicts?
         
         Cancel = close current instance.
         )"

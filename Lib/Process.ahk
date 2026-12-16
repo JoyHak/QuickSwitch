@@ -18,7 +18,7 @@ GetCommandLine(ByRef processId) {
 
     Ntdll := DllCall("LoadLibrary", "str", "ntdll.dll", "Ptr")
     failed := ""
-    if (A_PtrSize < PtrSize) {    ; script 32, dest proc 64
+    if (A_PtrSize < PtrSize) {    ; app 32, dest proc 64
         if !(QueryInformationProcess := DllCall("GetProcAddress", "Ptr", Ntdll, "AStr", "NtWow64QueryInformationProcess64", "Ptr"))
             failed := "NtWow64QueryInformationProcess64"
         if !(ReadProcessMemory := DllCall("GetProcAddress", "Ptr", Ntdll, "AStr", "NtWow64ReadVirtualMemory64", "Ptr"))
@@ -30,9 +30,9 @@ GetCommandLine(ByRef processId) {
             failed := "NtQueryInformationProcess"
 
         ReadProcessMemory := "ReadProcessMemory"
-        if (A_PtrSize > PtrSize)  {  ; script 64, dest proc 32
+        if (A_PtrSize > PtrSize)  {  ; app 64, dest proc 32
             info := 26, szPBI := 8, offsetPEB := 0
-        } else {   ; script and dest proc the same bitness
+        } else {   ; app and dest proc the same bitness
             info := 0, szPBI := PtrSize * 6, offsetPEB := PtrSize
         }
     }
