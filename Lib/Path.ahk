@@ -166,7 +166,7 @@ ValidateDirectory(_paramName, ByRef path, ByRef associatedParam := false) {
     if (path) {
         global Last
         if Last.HasKey(_paramName) {
-            _default := Last.%_paramName%
+            _default := Last[_paramName]
         }
         if (associatedParam) {
             LogError("Directory not found: '" path "'", _paramName, "Specify the full path to the directory")

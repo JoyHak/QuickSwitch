@@ -2,12 +2,13 @@
 GUI updates global variables after user actions
 and displays their values as checkboxes, options, etc.
 
-All values are saved to the INI only after clicking OK
+All values are saved to the config file only after clicking OK
 */
 
 ShowSettings() {
     global
-    FromSettings := true
+    IsFromSettings := true
+    SnapshotGlobalValues()
 
     ; Options that affects subsequent controls
     ; Hide window border and header

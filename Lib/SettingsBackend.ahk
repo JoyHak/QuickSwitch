@@ -2,21 +2,26 @@
 ; Also contains additional out-of-category functions needed for the app
 
 ResetSettings() {
+    global
+    
     ; Show "Nuke" button once after pressing "Reset" button
     if (A_GuiControl = "ResetButton")
-        global NukeSettings := true
-    
-    ; Roll back values and show them in settings
-    Gui, Destroy
-    InitControlsColorsHandlers(false)
+        NukeSettings := true
 
-    SetDefaultValues()
+    GuiEscape()
+
+    SetDefaultLastValues()
+    RestoreGlobalValues()
+    
+    ; Force default value from system
+    DarkTheme := IsDarkTheme()
     WriteValues()
 
     InitAutoStartup()
     SetMenuDarkTheme()
     InitTrayMenu()
     InitMenuFont()
+    
     ShowSettings()
 }
 
@@ -41,6 +46,8 @@ SaveSettings() {
     SetMenuDarkTheme()
     InitTrayMenu()
     InitMenuFont()
+    
+    SnapshotGlobalValues()
 }
 
 GuiEscape() {
@@ -51,25 +58,24 @@ GuiEscape() {
 NukeSettings() {
     global
 
-    DeleteFile(INI, "configuration")
+    DeleteFile(App.Config, "configuration")
     ResetSettings()
 }
 
-;─────────────────────────────────────────────────────────────────────────────
-;
 DeleteFile(ByRef path, _title := "config") {
-;─────────────────────────────────────────────────────────────────────────────
-    if MsgWarn("Do you want to delete the " _title "?`n" path) {
-        try FileRecycle, % path
+    if !MsgWarn("Do you want to delete the " _title "?`n" path)
+        return
+    
+    try {
+        FileRecycle, % path
         LogInfo(_title " has been placed in the Recycle Bin")
+    } catch _ex {
+        LogError("Unable to delete " _title ": " _ex.message
+             , , GetFileError(path, A_LastError, true))
     }
 }
 
-;─────────────────────────────────────────────────────────────────────────────
-;
 DeleteSections() {
-;─────────────────────────────────────────────────────────────────────────────
-    ; Deletes sections from INI
     global
 
     if (DeleteFavorites
