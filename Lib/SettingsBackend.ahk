@@ -192,8 +192,7 @@ CloseOtherInstances(_timeoutSec := 3) {
         
         MsgBox, % (3 + 48 + 262144),, % "
         (LTrim
-        Close other " App.Name " instances to avoid conflicts?
-        
+        Close other " App.Name " instances to avoid conflicts?`n        
         Cancel = close current instance.
         )"
         IfMsgBox, % "no"
@@ -219,6 +218,18 @@ CloseOtherInstances(_timeoutSec := 3) {
         DetectHiddenWindows % _DetectHiddenWindows
         SetTitleMatchMode   % _TitleMatchMode
         SetTitleMatchMode   % _TitleMatchModeSpeed
+    }
+}
+
+CloseMsgBoxes() {
+    global App
+    try {
+        _TitleMatchMode := A_TitleMatchMode
+        SetTitleMatchMode % "RegEx"
+        if WinActive("U)\b" App.Name "[\w\.\-]*\.(exe|ahk)\b ahk_class #32770")
+            SendEvent % "{Enter}"
+    } finally {
+        SetTitleMatchMode % _TitleMatchMode  
     }
 }
 
