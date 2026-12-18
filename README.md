@@ -23,9 +23,9 @@
 </div>
 
 Imagine you want to open/save a file. A dialog box will appear and you will need to manually search for the target folder. QuickSwitch can open it instantly:
-![](/Images/menu.gif)
+![](/Images/menu.avif)
 
-Open any tabs in supported file managers: Windows Explorer, [Directory Opus](https://resource.dopus.com/t/quickswitch/40965/20), [Total Commander](https://www.ghisler.ch/board/viewtopic.php?t=76254&sd=d), [XYplorer](https://www.xyplorer.com/xyfc/viewtopic.php?t=28304&sd=d). All opened tabs will be available in the Menu for switching, press `Ctrl+Q` to open the Menu. [Pin and save your favorite paths](#menu-sections) and [open them later](#enforce-menu) in any file manager or application.
+Open any tabs in supported file managers: Windows Explorer, [Directory Opus](https://resource.dopus.com/t/quickswitch/40965/20), [Total Commander](https://www.ghisler.ch/board/viewtopic.php?t=76254&sd=d), [XYplorer](https://www.xyplorer.com/xyfc/viewtopic.php?t=28304&sd=d). All opened tabs will be available in the Menu for switching, press `Ctrl+Q` to open the Menu. [Pin and save your favorite paths](#menu-sections) and [open them later](#enforce-menu) in any file manager or application. Supports Windows 7 - 11.
 
 Enable ["AutoSwitch" option](#file-dialogs) to automatically change path in file dialog:
 
@@ -122,9 +122,13 @@ In addition to the paths from the file managers, you can enable special paths on
 
 <details><summary>Pinned paths (that are always visible)</summary>
 
-If you want some paths to appear permanently in the Menu, you can pin them. To do this, enable the `Settings > Theme > Show pinned paths`  option and [select a key or mouse button](#keyboard) on  `Settings > App > Pin path...`. Close the settings and open the Menu. Hold down the selected key and left click on any path. Now it is pinned and it will be stored in the configuration. You will see this path on every restart. 
+If you want some paths to appear permanently in the Menu, you can pin them. To do this, enable the `Settings > Theme > Show pinned paths`  option. Close the settings and open the Menu. Hold down the *right mouse button* and *left click* on any path. Now it is pinned and it will be stored in the configuration. You will see this path on every restart. 
 
-If you turn this option *off*, the pinned paths will no longer be displayed. If you turn this option *on* again, all pinned paths will be displayed again. If you want to delete all pinned paths, check `Settings > Reset > Delete favorite paths` and press `Enter`.
+![](/Images/PinPaths.avif)
+
+You can replace *right mouse button* with [a key or mouse button](#keyboard) on  `Settings > App > Pin path...`
+
+If you turn this option *off*, the pinned paths will no longer be displayed. If you turn this option *on* again, all pinned paths will be displayed again. If you want to delete all pinned paths, check `Settings > Reset > Delete favorite paths` and press `Enter`. 
 
 If you want to see the duplicate paths disable the `Settings > Menu > Delete duplicate paths` option *(e.g. if you have a pinned path, but also want to quickly find it visually in the Menu by file manager icon)*.
 
@@ -138,13 +142,13 @@ If you want to see the duplicate paths disable the `Settings > Menu > Delete dup
 
 You can copy any file or directory path (or any [variable](#variables)) and it will appear in the Menu. All copied paths will remain in the Menu until you open the file dialog in another application. If you want some paths to appear permanently, pin them.
 
-![Clipboard paths](Images/clipboard.avif)
+![](Images/CopyPaths.avif)
 
 Copied paths will not disappear if you enforce the Menu to appear using [`Ctrl+Shift+Win+0`](#enforce-menu). It can help you to open the copied paths in multiple applications. If you copy the path to a file, QuickSwitch will use the directory with that file by removing everything after the last slash `\`.
 
 The option works in the background and analyzes the clipboard for the presence of a path when changing it. If several paths separated by line breaks (multi-line text) have been copied, they will be added to the Menu individually. 
 
-![Clipboard paths](Images/clipboard2.avif)
+![](Images/CopyPaths2.avif)
 
 Background analysis is temporarily disabled when requesting paths from other file managers *(if the `Settings > Theme > (Show) file managers paths` option is enabled)*, as their data is exchanged via the clipboard. If the request takes a very long time *(e.g., QuickSwitch creates the configuration for Total Commander)*, clipboard analysis will be turned off until all paths are fully received.
 
@@ -156,18 +160,26 @@ Background analysis is temporarily disabled when requesting paths from other fil
 
 <details><summary>Favorite paths (with customizable icons and names)</summary>
 
-If you have many paths and you want to change how they are displayed in the Menu, enable the `Settings > Theme > Show favorite paths` option. This option works with `.lnk` shortcuts (links). In the input field next to it, enter the directory from which the shortcuts will be taken. You can use [variables](#variables).
+If you have many paths and you want to change how they are displayed in the Menu, enable the `Settings > Theme > Show favorite paths` option. This option works with `.lnk` shortcuts (links). In the input field next to it, enter the directory from which the shortcuts will be taken.
 
-Press `Enter` and open specified directory. [Create .lnk shortcut](https://www.thewindowsclub.com/create-desktop-shortcut-windows-10) to any directory or file. If the shortcut points to a file, its location will be shown in the Menu. Right click on created shortcut, select "properties" and click on the "shortcut" tab. 
+Press `Enter` and open specified directory. [Create .lnk shortcut](https://www.thewindowsclub.com/create-desktop-shortcut-windows-10) to any directory or file. 
 
-<img width="1920" height="1920" alt="properties" src="https://github.com/user-attachments/assets/ec65e78b-26cb-4989-a71b-a14c6ea964bf" />
+![](/Images/FavoritePaths.avif)
 
-You will see editable fields that will directly affect the display of the shortcut in QuickSwitch:
+If the shortcut points to a file, its location will be shown in the Menu. 
+
+You can customize each favorite path individually. Right click on created shortcut, select "properties" and click on the "shortcut" tab. 
+
+![](/Images/ChangeFavIcon.avif)
+
+You will see editable fields that will directly affect the display of this link in QuickSwitch:
 
 - Target
 - Start in (working dir.)
 - Comment
 - Change icon (button)
+
+<img width="1920" height="1920" alt="properties" src="https://github.com/user-attachments/assets/ec65e78b-26cb-4989-a71b-a14c6ea964bf" />
 
 The "target" field is the main path you will see. The "start in" field will only be used if the "target" field is empty. Even if the "target" points to a file, QuickSwitch will use the file directory by removing everything after the last slash `\`. You can change the displayed path and give it any name you want in the "comment" field. This field takes precedence over displaying the full or short path (`Settings > Short path`). All fields support [variables](#variables).
 
@@ -273,6 +285,36 @@ Also you can include the disk letter at the beginning or change the separator be
 
 </details>
 
+### Icons
+
+You can change icons source directory near the `Settings > Theme > Show icons` option.
+
+<img src="Images/CustomIcons.png" title="" alt="" width="397" />
+
+<details><summary>Supported extensions</summary>
+
+![](Images/CustomIcons.avif)
+
+Icons in the selected directory can have any of the following file extensions: ico, png, jpg, jpeg, tiff, tif, bmp, gif. You can replace any icon like `AutoSwitch.ico` with any image with theese extension (e.g. `AutoSwitch.gif`). Select a directory that contains icons with the same names as existing ones ("AutoSwitch", "Settings", ...), and QuickSwitch will display the icons it finds.
+
+</details>
+
+### Themes
+
+You can change the color, font family and font size for the Menu on `Settings > Theme` tab. To ensure stable operation on all Windows builds, QuickSwitch changes the color and font of all context menus in the system!
+
+<img src="Images/themes.png" title="" alt="" width="555" />
+
+<details><summary>Mica and acrylic effect</summary>
+
+You can try [special version of QuickSwitch](https://github.com/JoyHak/QuickSwitch/tree/glass-theme) that includes a glass theme in three variants: Mica, Glass, and Acrylic *(Windows 10.0.26100+)*. It can affect the appearance of settings and file dialogs. 
+
+<img width="1988" alt="mica1" src="https://raw.githack.com/JoyHak/QuickSwitch/glass-theme/Images/mica.avif" />
+<img width="1988" alt="mica2" src="https://github.com/user-attachments/assets/4ed815c3-28b9-411e-9a45-bdf95d1f1548" />
+<img width="1845" alt="mica3" src="https://github.com/user-attachments/assets/55f80727-4177-476c-a897-e68fca70de47" />
+
+</details>
+
 ## Settings
 
 ### Enforce Menu
@@ -300,6 +342,14 @@ As this folder contains my C++ projects, let's open the IDE. Once the menu appea
 ![](Images/EnforceMenu2.gif)
 
 This way, I can open different projects, and their locations will be stored in QuickSwitch. I can open the same project in Clion, VS Code and Notepad++.
+
+</details>
+
+<details><summary>Imitate tabs in old Windows</summary>
+
+If you're using Windows 10 or earlier (QuickSwitch works great on older versions as well), you can use the `Ctrl+Shift+Win+0` keyboard shortcut (can be changed on `Settings > App` tab) to open multiple paths at once. The menu will act as "tabs" for your work, and you can switch between them.
+
+![](Images/EnforceMenu-win7.avif)
 
 </details>
 
@@ -339,9 +389,11 @@ AutoSwitch switches to the 1st path found from the active file manager:
 ```
 
 To change this behavior, you can modify the path index and the [menu section](#menu-sections) on `Settings > Menu` tab.
+
 ```
 AutoSwitch [index of the path] path from [menu section]
 ```
+
 The combination of the index and the section (**the source** from which to retrieve the path) allows for flexible use of AutoSwitch. For example, if file managers are closed, it may activate the *copied path*. Or if there is a *pinned path*, always activate it. To understand what a **menu section** is, let's look at some examples.
 
 The simplest section is the `MenuStack`: autoswitch to the *1st path* visible in the Menu. `ManagersPaths` - autoswitch to the *1st tab*, counting from the left. `PinnedPaths` – autoswitch to the *1st pinned path*, counting from the top". For all sections except `ManagersPaths`, the path is counted from the top. You can enable sections on the adjacent `theme`tab.
@@ -537,8 +589,8 @@ Required applications:
 - [PowerShell core](https://github.com/PowerShell/PowerShell) v7.0+
 - [AutoHotkey interpreter](https://www.autohotkey.com/download) v1.1.37.02 Unicode
 - [Ahk2Exe builder](https://github.com/AutoHotkey/Ahk2Exe)
-  - It's included in AHK installer above: `C:\Program Files\AutoHotkey\Compiler\Ahk2Exe.exe`</br>
-  - It can be installed using the script: `C:\Program Files\AutoHotkey\UX\install-Ahk2Exe.ahk`
+	- It's included in AHK installer above: `C:\Program Files\AutoHotkey\Compiler\Ahk2Exe.exe`</br>
+	- It can be installed using the script: `C:\Program Files\AutoHotkey\UX\install-Ahk2Exe.ahk`
 - [7-zip](https://7-zip.org) v25.01+
 
 > Autohotkey v1.1.37.02 is **deprecated.** If you want to start learning this language, learn starting from `2.0.19+`. QuickSwitch needs to be ported from AHK `1.1` to `2.0`! 
