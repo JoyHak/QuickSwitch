@@ -35,10 +35,8 @@ SaveSettings() {
     Gui, Submit
     InitControlsColorsHandlers(false)
     DeleteSections()
-    
     WriteValues()
-    DeleteMenu()
-    
+
     if ShowFavorites
         GetFavoritePaths(FavoritePaths, FavoritesDir)
 
@@ -48,6 +46,7 @@ SaveSettings() {
     InitMenuFont()
     
     SnapshotGlobalValues()
+    IsMenuUpdateForced := true
 }
 
 GuiEscape() {

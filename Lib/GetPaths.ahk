@@ -1,6 +1,23 @@
 ; Contains functions for getting different types of paths, including all possible paths from file managers.
 
-GetPaths(ByRef paths, _listerIndex := 0, _allDesktops := false, _activePaneOnly := false, _activeTabOnly := false, _showLockedTabs := false) {
+GetPaths() {
+    global
+    if (ShowFavorites && (IsDialogClosed || IsMenuUpdateForced)) {
+        GetFavoritePaths(FavoritePaths, FavoritesDir)
+    }
+
+    if ShowManagers {
+        ; Disable clipboard analysis while file managers transfer data through it
+        OnClipboardChange("GetClipboardPaths", false)
+        GetManagersPaths(ManagersPaths := []
+               , ListerIndex,    ShowAllDesktops
+               , ActivePaneOnly, ActiveTabOnly, ShowLockedTabs)
+    }
+
+    OnClipboardChange("GetClipboardPaths", ShowClipboard)    
+}
+
+GetManagersPaths(ByRef paths, _listerIndex := 0, _allDesktops := false, _activePaneOnly := false, _activeTabOnly := false, _showLockedTabs := false) {
     ; Requests paths from all applications whose window class
     ; is recognized as a known file manager class (in Z-order).
 
@@ -70,7 +87,7 @@ GetPaths(ByRef paths, _listerIndex := 0, _allDesktops := false, _activePaneOnly 
 GetClipboardPaths(_dataType) {
     ; If the clipboard contents is text, cuts the path where the file is stored.
     ; If the path is valid, adds to the array and returns true
-    global ClipboardPaths
+    global ClipboardPaths, IsMenuUpdateForced
     Sleep 150
 
     _clip := A_Clipboard
@@ -99,8 +116,8 @@ GetClipboardPaths(_dataType) {
         LogException(_ex)
     }
 
-    ; Force menu update
-    DeleteMenu()
+    ; Force async menu re-creation
+    IsMenuUpdateForced := true
 }
 
 GetFavoritePaths(ByRef paths, ByRef favoritesDir) {
@@ -147,10 +164,8 @@ GetFavoritePaths(ByRef paths, ByRef favoritesDir) {
             if (_title := Trim(_title, " `t")) {
                 _title := ExpandVariables(_title)
                 _item  := [_path, _icon, _iconNumber, _title]
-                paths.push([_path, _icon, _iconNumber, _title])
             } else {
                 _item  := [_path, _icon, _iconNumber]
-                paths.push([_path, _icon, _iconNumber])
             }
             
             paths.push(_item)
