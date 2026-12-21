@@ -1,7 +1,7 @@
 App := {}
 App.Name  := "QuickSwitch"
 ;@Ahk2Exe-SetProductName %A_PriorLine~.*"(.*)"~$1%
-App.Build := "1.9.25"
+App.Build := "1.9.26"
 ;@Ahk2Exe-SetVersion %A_PriorLine~.*"(.*)"~$1%
 ;@Ahk2Exe-Set IsPreRelease, 1
 AppSource       := "https://github.com/JoyHak/QuickSwitch"
