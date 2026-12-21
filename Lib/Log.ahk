@@ -127,7 +127,7 @@ LogInfo(_msg, _silent := false) {
 
     if !_silent {
         ; ToolTip % _msg
-        TrayTip, % _title, % _text
+        TrayTip, % _title, % _msg
     }
 
     return ""
