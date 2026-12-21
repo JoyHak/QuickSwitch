@@ -110,11 +110,14 @@ GetClipboardPaths(_dataType) {
 
             ; Resolve and normalize
             if ValidateDirectory("", _path)
-                ClipboardPaths.push([_path, "Clipboard"])
+                ClipboardPaths.insertAt(1, [_path, "Clipboard"])
         }
     } catch _ex {
         LogException(_ex)
     }
+    
+    ; Leave only unique paths at the top
+    ClipboardPaths := GetUniqPaths(ClipboardPaths)
 
     ; Force async menu re-creation
     IsMenuUpdateForced := true
