@@ -246,7 +246,8 @@ ReadValues() {
                     App[_key] := _value
             case "dialogs":
                 ; Options tied to specific file dialogs
-                FileDialogs[_key] := _value
+                if (_key := Trim(_key, "_ "))
+                    FileDialogs[_key] := _value
             }
         }
     } catch _ex {
@@ -330,7 +331,8 @@ OnExitWrite() {
     if FileDialogs.Count() {
         _data .= "`r`n[Dialogs]`r`n"
         for _dialog, _action in FileDialogs {
-            _data .= _dialog "=" _action "`r`n"
+            if (_dialog && _action)
+                _data .= _dialog "=" _action "`r`n"
         }
     }
     try {
