@@ -104,24 +104,26 @@ GetClipboardPaths(_dataType) {
 }
 
 GetFavoritePaths(ByRef paths, ByRef favoritesDir) {
-    ; Analyzes shortcuts from FavoritesDir and adds the target path / working directory to the array along with metadata.
+    ; Analyzes shortcuts from FavoritesDir and adds the target path 
+    ; or working directory to the array along with metadata.
     ; Returns the number of added paths.
+    static lastPaths := {}
+    paths  := []
     _count := 0
-
-    static time := ""
-    _time := ""
-    try {
-        FileGetTime, _time, % favoritesDir, M
-        if (_time != "" && _time = time)
-            return 0
-    }
-    time  := _time
-    paths := []
 
     Loop, files, % favoritesDir "\*.lnk", R
 	{
         try {
-            FileGetShortcut, % A_LoopFileFullPath, _path, _workingDir,, _title, _icon, _iconNumber
+            _file := A_LoopFileFullPath
+            _time := A_LoopFileTimeModified
+            
+            if (lastPaths.HasKey(_file)
+             && lastPaths[_file].time = _time) {
+                paths.push(lastPaths[_file].item)
+                continue
+            }
+            
+            FileGetShortcut, % _file, _path, _workingDir,, _title, _icon, _iconNumber
             
             _path := GetResolvedPath(_path)
             if IsFile(_path) {
@@ -144,10 +146,15 @@ GetFavoritePaths(ByRef paths, ByRef favoritesDir) {
 
             if (_title := Trim(_title, " `t")) {
                 _title := ExpandVariables(_title)
+                _item  := [_path, _icon, _iconNumber, _title]
                 paths.push([_path, _icon, _iconNumber, _title])
             } else {
+                _item  := [_path, _icon, _iconNumber]
                 paths.push([_path, _icon, _iconNumber])
             }
+            
+            paths.push(_item)
+            lastPaths[_file] := {item: _item, time: _time}
             _count++
         } catch _ex {
             LogException(_ex)
