@@ -86,12 +86,15 @@ if IsFile(App.Config) {
     Last.AutoStartup  := AutoStartup  ; ignore AutoStartup
 } else {
     App.IsNewUser     := true
-    GetMenuFont(MenuFont, MenuFontSize)
-    
-    Last.MenuFont     := App.SysMenuFont     := MenuFont
-    Last.MenuFontSize := App.SysMenuFontSize := MenuFontSize
     Last.AutoStartup  := false  ; force AutoStartup
     WriteValues()
+}
+
+if (!App.SysMenuFont || !App.SysMenuFontSize) {
+    ; Read system values
+    GetMenuFont(MenuFont, MenuFontSize)
+    Last.MenuFont     := App.SysMenuFont     := MenuFont
+    Last.MenuFontSize := App.SysMenuFontSize := MenuFontSize
 }
 
 WriteToLog := App.WriteToLog && InitLog()
