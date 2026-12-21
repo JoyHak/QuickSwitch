@@ -108,9 +108,6 @@ SetMenuDarkTheme()
 InitWelcomeMessage()
 
 OnClipboardChange("GetClipboardPaths", ShowClipboard)
-if ShowFavorites
-    GetFavoritePaths(FavoritePaths, FavoritesDir)
-
 OnExit("OnExitWrite")
 
 ;@Ahk2Exe-IgnoreBegin
@@ -160,23 +157,10 @@ Loop {
                 DialogAction := AutoSwitch
             }
         }
-
+        
         ; Get paths for Menu sections
-        if (ShowFavorites && IsDialogClosed)
-            GetFavoritePaths(FavoritePaths, FavoritesDir)
-
-        if ShowManagers {
-            ; Disable clipboard analysis while file managers transfer data through it
-            OnClipboardChange("GetClipboardPaths", false)
-            GetPaths(ManagersPaths := []
-                   , ListerIndex,    ShowAllDesktops
-                   , ActivePaneOnly, ActiveTabOnly, ShowLockedTabs)
-        }
-
-        OnClipboardChange("GetClipboardPaths", ShowClipboard)
-
-        ; Force menu re-creation on first hotkey press
-        DeleteMenu()
+        GetPaths()
+        IsMenuUpdateForced := true
 
         if (DialogAction = 1) {
             ; Perform AutoSwitch after preparation

@@ -11,7 +11,7 @@ InitTrayMenu() {
     AddTrayItem("Repor&t error", "TrayIssueTracker",    "Bug")
     AddTrayItem("&Errors log",   "TrayErrorsLog",       "Bug")
     Menu, % "Tray", % "Add"
-    AddTrayItem("&Restart",      "TrayRestart",         "Restart")
+    AddTrayItem("&Restart",      "TrayRestart",         "Refresh")
     AddTrayItem("&Suspend",      "TraySuspend",         "Suspend")
     AddTrayItem("E&xit",         "TrayExit",            "Close")
 

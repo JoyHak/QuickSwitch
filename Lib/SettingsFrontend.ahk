@@ -7,7 +7,9 @@ All values are saved to the config file only after clicking OK
 
 ShowSettings() {
     global
+    
     IsFromSettings := true
+    IsMenuUpdateForced := true
     SnapshotGlobalValues()
 
     ; Options that affects subsequent controls

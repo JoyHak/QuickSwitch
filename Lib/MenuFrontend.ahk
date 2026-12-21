@@ -122,6 +122,7 @@ AddMenuOptions() {
 
 AddMenuHelpers() {
     Menu, % "ContextMenu", % "Add"
+    AddMenuOption("Refresh",    "UpdateMenu",,   "")
     AddMenuOption("Settings",   "ShowSettings",, "")
 }
 
@@ -167,7 +168,8 @@ CreateMenu() {
 ;─────────────────────────────────────────────────────────────────────────────
     global
     DeleteMenu()
-
+    
+    IsMenuUpdateForced := false
     MenuStack := []
 
     if ShowPinned
@@ -237,7 +239,7 @@ ShowMenu(_posX := "", _posY := "") {
     https://github.com/AutoHotkey/AutoHotkey/blob/16ea5db9247812593c53bbb0444422524cf1a1df/source/window.cpp#L182
     To prevent this we must use different approach, see SetForegroundWindow() in Lib\Windows.ahk
     */
-    global IsDialogClosed, DialogId
+    global IsDialogClosed, IsMenuUpdateForced, DialogId
 
     if (_posX = "" || _posY = "") {
         if IsDialogClosed {
@@ -247,7 +249,8 @@ ShowMenu(_posX := "", _posY := "") {
             _posY := lastPosY
         } else {
             WinGetPos, _posX, _posY,,, % "ahk_id " DialogId
-            _posY += 100  ; position just below the dialog title
+            if _posY
+                _posY += 100  ; position just below the dialog title
         }
     }
     if (_posX = "" || _posY = "") {
@@ -262,8 +265,9 @@ ShowMenu(_posX := "", _posY := "") {
     SetForegroundWindow(A_ScriptHwnd)  ; file dialog is not active anymore!
 
     _menuId := MenuGetHandle("ContextMenu")
-    if (!_menuId) {
-        ; The Menu doesn't exist yet
+    if (!_menuId || IsMenuUpdateForced) {
+        ; The Menu doesn't exist yet or must be re-created
+        IsMenuUpdateForced := false
         CreateMenu()
         _menuId := MenuGetHandle("ContextMenu")
     }
@@ -322,8 +326,13 @@ EnforceShowMenu() {
         DialogId := _activeId
         IsDialogClosed := true
     }
+    
+    static isInitalized := false
+    if !isInitalized {
+        GetPaths()
+        isInitalized := true
+    }
 
-    CreateMenu()
     ShowMenu(_mouseX, _mouseY)
 }
 

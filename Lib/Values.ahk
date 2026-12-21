@@ -14,6 +14,8 @@ After that variables would be saved on disk.
 
 LastTabSettings := 1
 IsFromSettings  := false
+IsMenuUpdateForced := true
+ConfigTimestamp := ""
 
 ; Options from "Reset" tab
 DeleteDialogs   := false
@@ -22,7 +24,6 @@ DeleteFavorites := false
 DeleteClipboard := false
 DeleteKeys      := false
 NukeSettings    := false
-ConfigTimestamp := ""
 
 _Or(a, b) {
     ; Can be replaced with (a || b) in v2

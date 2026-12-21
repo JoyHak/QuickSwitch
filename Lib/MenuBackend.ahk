@@ -148,3 +148,12 @@ ToggleBlackList() {
     else
         SetForegroundWindow(DialogId)
 }
+
+UpdateMenu() {
+    global 
+    
+    IsMenuUpdateForced := true
+    GetPaths()
+    CreateMenu()
+    ShowMenu()
+}
