@@ -257,7 +257,7 @@ InitWelcomeMessage() {
 
     try if FavoritesDir {
         ; Favorites tutorial
-        FileCreateShortcut, % FavoritesDir, % FavoritesDir "\1_Create links here.lnk",,,            % "1_Create links in `"%FavoritesDir%`"",            % A_WinDir "\System32\shell32.dll",, 123
+        FileCreateShortcut, % FavoritesDir, % FavoritesDir "\1_Create links here.lnk",,,            % "1_Create links in ""%FavoritesDir%""",            % A_WinDir "\System32\shell32.dll",, 123
         FileCreateShortcut, % A_Temp,       % FavoritesDir "\2_Change their icons.lnk",,,           % "2_Change icons to distinguish them",              % A_WinDir "\System32\shell32.dll",, 128
         FileCreateShortcut, % A_AppData,    % FavoritesDir "\3_Edit comments (descriptions).lnk",,, % "3_Edit comments (descriptions) to see the names", % A_WinDir "\System32\shell32.dll",, 134
     }
