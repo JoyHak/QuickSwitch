@@ -10,21 +10,21 @@ GroupAdd, ManagerClasses, ahk_class ThunderRT6FormDC
 GroupAdd, ManagerClasses, ahk_class dopus.lister
 
 CabinetWClass(ByRef winId, ByRef paths, _activePaneOnly := false, _activeTabOnly := false, _showLockedTabs := false) {
-    ; Analyzes the attributes of the Explorer COM object. 
-    ; Searches for active tab using Explorer window title. 
+    ; Analyzes the attributes of the Explorer COM object.
+    ; Searches for active tab using Explorer window title.
     ; Returns number of added paths
     _title := WinGetTitle(winId)
-    _activePath := ""    
+    _activePath := ""
     _length := paths.length()
 
     try {
         _shellApp := 0
         _shellApp := ComObjCreate("Shell.Application")
-        
+
         for _win in _shellApp.windows {
             if (winId != _win.hwnd)
                 continue
-            
+
             ; Get current path.
             ; System paths (e.g. This PC) have an empty `locationURL` property and we must skip them.
             ; Some virtual folders (e.g. This PC on some systems) instead have a non-empty
@@ -36,9 +36,9 @@ CabinetWClass(ByRef winId, ByRef paths, _activePaneOnly := false, _activeTabOnly
             if _win.locationURL {
                 try _path := [_win.document.folder.self.path, "Explorer"]
             }
-            
-            ; Get active tab           
-            if (!_activePath && (_title == _win.locationName)) {
+
+            ; Get active tab
+            if (!_activePath && _title ~= "^" _win.locationName "\b") {
                 if _activeTabOnly {
                     if _path {
                         paths.push(_path)
@@ -46,11 +46,11 @@ CabinetWClass(ByRef winId, ByRef paths, _activePaneOnly := false, _activeTabOnly
                     }
                     return 0
                 }
-                
+
                 _activePath := _path
                 continue
             }
-            
+
             if (!_activeTabOnly && _path) {
                 paths.push(_path)
             }
@@ -59,7 +59,7 @@ CabinetWClass(ByRef winId, ByRef paths, _activePaneOnly := false, _activeTabOnly
         if _shellApp
             ObjRelease(_shellApp)
     }
-    
+
     if _activePath
         paths.insertAt(_length + 1, _activePath)
 
