@@ -92,7 +92,7 @@ SendPath(_path) {
             Run, %  """" _dir "\dopusrt.exe"" /acmd go " _path
         case "TTOTAL_CMD":
             Run, % _exe " /O /S /L=" _path
-        case "Progman", "Shell_TrayWnd", "":
+        case "Progman", "WorkerW", "Shell_TrayWnd", "TopLevelWindowForOverflowXamlIsland", "":
             ; Taskbar, tray, desktop, etc.
             ; Run in default file manager
             Run, % _path
