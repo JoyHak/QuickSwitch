@@ -59,7 +59,7 @@ ForEach($bitness in @('64', '32')) {
 
     if (!$scriptVersion) {
         $ver = (Get-Item $outExe).VersionInfo.FileVersion
-        $scriptVersion = $ver.Trim('.0')
+        $scriptVersion = $ver -replace '(\.0)+$', ''
     }
 
     $archivePath = "{0}-{1}-x{2}.zip" -f `
