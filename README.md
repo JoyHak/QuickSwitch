@@ -40,66 +40,36 @@ Now you can install QuickSwitch or [explore](#appearance) advanced customization
 ## Installation
 
 <a href="https://github.com/JoyHak/QuickSwitch/releases/latest">
-  <img src="https://img.shields.io/github/v/release/JoyHak/QuickSwitch?display_name=tag&style=flat" alt="Release">
+  <img src="https://img.shields.io/github/v/release/JoyHak/QuickSwitch?display_name=tag&style=flat" alt="Release"
+  width=100>
 </a>
 <a href="https://github.com/JoyHak/QuickSwitch/releases/latest">
-  <img src="https://img.shields.io/github/downloads/Joyhak/QuickSwitch/total?style=flat&color=fb9233" alt="Downloads">
+  <img src="https://img.shields.io/github/downloads/Joyhak/QuickSwitch/total?style=flat&color=fb9233" alt="Downloads"
+  width=120>
 </a>
 <br><br>
 
+You can install and upgrade QuickSwitch automatically through package manager:
+
+######       
+    winget install JoyHak.QuickSwitch
+
+######       
+    choco install quickswitch
+
 <!--
-UNDER VERIFICATION.
-You can install and upgrade QuickSwitch automatically through package manager or [download it manually](#manual-installation).
+######       
+    scoop bucket add extras
+    scoop install quickswitch
+-->
 
-```ahk
-winget install JoyHak.QuickSwitch
-```
-
-<details>
-  <summary>
-    <a name="winget" href="https://learn.microsoft.com/en-us/windows/package-manager">
-      winget
-    </a>
-  </summary>
-
-```powershell
-winget install JoyHak.QuickSwitch
-winget upgrade JoyHak.QuickSwitch
-```
-
-</details>
-
-<details>
-  <summary>
-    <a name="chocolatey" href="https://docs.chocolatey.org/en-us/why">
-      chocolatey
-    </a>
-  </summary>
-
-```powershell
-choco install quickswitch
-choco upgrade quickswitch
-```
-
-</details>
-
-<details>
-  <summary>
-    <a name="scoop" href="https://github.com/ScoopInstaller/Scoop/wiki/So-What">
-      scoop
-    </a>
-  </summary>
-
-```powershell
-scoop bucket add extras
-scoop install quickswitch
-scoop update quickswitch
-```
-
-</details>
+Additional platforms:
+- [CodeBerg](https://codeberg.org/Rafaello/QuickSwitch/releases/latest) - official mirror.
+- [UniGetUI](https://github.com/Devolutions/UniGetUI) - UI for package managers.
 
 After installation press `Win+R` or `Win+Q`, type `QuickSwitch` and press `Enter` to launch installed package.
--->
+
+### Manual install
 
 1. [Download](https://github.com/JoyHak/QuickSwitch/releases/latest) the latest x64 or x32 archive depending on your system architecture. If you don't know it, start with the x64 version. *It is not recommended to run the x32 version on an x64 machine!*
 2. Create a directory named `QuickSwitch`, copy downloaded archive here and select "extract here" from the context menu. Follow the same steps to update the app. The `.ini` configuration will never be replaced. 
